@@ -340,6 +340,31 @@
         #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-reason-field,
         #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-cnpj-field{grid-column:span 6!important}
       }
+
+      /* AUMENTO SOLICITADO: cerca de 15% maior, mantendo proporções compactas. */
+      #serviceEditOverlay{padding:12px!important}
+      #serviceEditBox{
+        width:min(1127px,96vw)!important;
+        max-height:95vh!important;
+        padding:13px 15px!important;
+      }
+      #serviceEditHeader{margin:0 0 7px!important;padding:0 0 7px!important}
+      #serviceEditTitle{font-size:19px!important}
+      #serviceEditPrintReceipt,#serviceEditCopySummary,#serviceEditClose{padding:8px 11px!important;font-size:11.5px!important}
+      #serviceEditBox>#order{max-height:calc(95vh - 62px)!important;gap:5px!important}
+      #serviceEditBox #order input,#serviceEditBox #order select{height:30px!important;min-height:30px!important;font-size:11px!important;padding:4px 7px!important}
+      #serviceEditBox #order .svc-head{padding:6px 7px!important;font-size:8.5px!important}
+      #serviceEditBox #order .svc-row{min-height:33px!important;padding:4px 7px!important}
+      #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{height:28px!important;min-height:28px!important;font-size:10px!important;padding:3px 6px!important}
+      #serviceEditBox #order .order-notes-field textarea{height:47px!important;min-height:47px!important;max-height:58px!important;font-size:10.5px!important}
+      #serviceEditBox #order .metric{padding:6px 8px!important}
+      #serviceEditBox #order .metric b{font-size:12.5px!important}
+      #serviceEditBox #order .totals .metric:last-child b{font-size:17px!important}
+      #serviceEditBox #order .foot .btn{min-height:32px!important;padding:6px 11px!important;font-size:10.5px!important}
+      @media(max-width:700px){
+        #serviceEditBox{width:96vw!important;max-height:95vh!important;padding:9px!important}
+        #serviceEditBox>#order{max-height:calc(95vh - 58px)!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
