@@ -234,6 +234,17 @@
         }
       }
 
+
+      /* Fechamento das linhas do cadastro: cada fileira soma 12 colunas. */
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-phone-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-email-field{grid-column:span 3!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-cep-field{grid-column:span 1!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-address-field{grid-column:span 6!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-number-field{grid-column:span 1!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-neighborhood-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-complement-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-city-field{grid-column:span 6!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-uf-field{grid-column:span 1!important}
       /* AJUSTE FINO FINAL: janela menor e largura proporcional a cada informação. */
       #serviceEditOverlay{padding:14px!important}
       #serviceEditBox{
