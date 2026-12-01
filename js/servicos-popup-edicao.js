@@ -74,6 +74,48 @@
       #allServicesList .service-actions-v2{display:flex!important;justify-content:flex-end!important;gap:8px!important;margin-top:10px!important}
       #allServicesList .service-edit-btn{border:0!important;border-radius:9px!important;padding:8px 13px!important;background:#172033!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
       @media(max-width:700px){#serviceEditOverlay{padding:5px!important}#serviceEditBox{width:100%!important;max-height:99vh!important;padding:11px!important;border-radius:12px!important}#serviceEditTitle{font-size:19px!important}}
+
+      /* AJUSTE DESKTOP 1 TELA — formulário compacto e sem corte lateral. */
+      @media(min-width:701px){
+        #serviceEditOverlay{padding:10px!important;align-items:center!important}
+        #serviceEditBox{width:min(1540px,calc(100vw - 28px))!important;height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important;padding:9px 14px!important;overflow:hidden!important}
+        #serviceEditHeader{padding:0 0 6px!important;margin:0 0 5px!important;min-height:34px!important}
+        #serviceEditTitle{font-size:19px!important}
+        #serviceEditBox>#order{display:flex!important;flex-direction:column!important;gap:3px!important;overflow-x:hidden!important;overflow-y:auto!important;min-height:0!important}
+        #serviceEditBox #order>.grid{gap:4px!important;row-gap:4px!important}
+        #serviceEditBox #order .field{gap:2px!important;margin:0!important}
+        #serviceEditBox #order .field label{font-size:9px!important;line-height:1.05!important}
+        #serviceEditBox #order input,#serviceEditBox #order select{height:29px!important;min-height:29px!important;padding:3px 7px!important;font-size:11px!important}
+        #serviceEditBox #order .date-pending{font-size:9px!important;white-space:nowrap!important}
+        #serviceEditBox #order .section{margin-top:0!important}
+        #serviceEditBox #order .sectiontitle{margin:0 0 3px!important}
+        #serviceEditBox #order .sectiontitle h3{font-size:12px!important}
+        #serviceEditBox #order .sectiontitle span{font-size:9px!important}
+        #serviceEditBox #order .services{width:100%!important;max-height:126px!important;overflow-x:hidden!important;overflow-y:auto!important}
+        #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{min-width:0!important;width:100%!important;grid-template-columns:minmax(0,2.5fr) minmax(82px,.95fr) minmax(82px,.95fr) minmax(72px,.75fr) minmax(118px,1.15fr) 28px!important;gap:5px!important}
+        #serviceEditBox #order .svc-head{padding:4px 6px!important;font-size:9px!important}
+        #serviceEditBox #order .svc-row{padding:4px 6px!important}
+        #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{height:27px!important;min-height:27px!important;padding:3px 5px!important;font-size:10px!important}
+        #serviceEditBox #order #add{padding:5px 8px!important;margin-top:3px!important;font-size:10px!important}
+        #serviceEditBox #order .order-notes-field textarea{height:54px!important;min-height:54px!important;max-height:70px!important;padding:6px 8px!important;font-size:11px!important}
+        #serviceEditBox #order #discountPercent{max-width:135px!important}
+        #serviceEditBox #order .totals{gap:5px!important;margin:0!important}
+        #serviceEditBox #order .metric{padding:5px 8px!important}
+        #serviceEditBox #order .metric small{font-size:9px!important}
+        #serviceEditBox #order .metric b{font-size:13px!important;margin-top:2px!important}
+        #serviceEditBox #order .totals .metric:last-child{padding:6px 12px!important}
+        #serviceEditBox #order .totals .metric:last-child small{font-size:9px!important}
+        #serviceEditBox #order .totals .metric:last-child b{font-size:19px!important;margin-top:3px!important}
+        #serviceEditBox #order .grand{font-size:15px!important;padding:0!important;margin:0!important}
+        #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;margin-top:auto!important;padding:5px 0 2px!important;min-height:43px!important}
+        #serviceEditBox #order .foot .btn{min-height:34px!important;padding:6px 12px!important;font-size:11px!important}
+      }
+      @media(min-width:701px) and (max-height:850px){
+        #serviceEditBox{height:calc(100dvh - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:6px 10px!important}
+        #serviceEditBox #order .services{max-height:96px!important}
+        #serviceEditBox #order .order-notes-field textarea{height:42px!important;min-height:42px!important}
+        #serviceEditBox #order .totals .metric:last-child b{font-size:17px!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
