@@ -153,6 +153,20 @@
         #serviceEditBox{height:calc(100dvh - 14px)!important;max-height:calc(100dvh - 14px)!important}
         #serviceEditBox #order .order-notes-field textarea{height:36px!important;min-height:36px!important;max-height:40px!important}
       }
+
+      /* CORREÇÃO DEFINITIVA DO LAYOUT: o formulário ocupa a janela e a tabela não cria scroll próprio. */
+      @media(min-width:701px){
+        #serviceEditBox{height:calc(100dvh - 20px)!important;max-height:calc(100dvh - 20px)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+        #serviceEditBox>#order{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;gap:3px!important;margin:0!important}
+        #serviceEditBox>#order>.grid{display:grid!important;flex:0 0 auto!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:3px!important;row-gap:3px!important}
+        #serviceEditBox #order .services{display:block!important;width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important}
+        #serviceEditBox #order #rows{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important}
+        #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{min-width:0!important;width:100%!important;grid-template-columns:minmax(0,3fr) minmax(78px,1fr) minmax(78px,1fr) minmax(65px,.8fr) minmax(125px,1.3fr) 28px!important;gap:4px!important;box-sizing:border-box!important}
+        #serviceEditBox #order .svc-row{min-height:29px!important;padding:2px 5px!important}
+        #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{height:26px!important;min-height:26px!important;padding:2px 5px!important;font-size:10px!important}
+        #serviceEditBox #order .order-notes-field textarea{height:45px!important;min-height:45px!important;max-height:55px!important}
+        #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin-top:auto!important;background:#fff!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
