@@ -233,6 +233,102 @@
           grid-template-columns:minmax(0,1.7fr) minmax(65px,.8fr) minmax(65px,.8fr) minmax(60px,.7fr) minmax(90px,1fr) 25px!important;
         }
       }
+
+      /* AJUSTE FINO FINAL: janela menor e largura proporcional a cada informação. */
+      #serviceEditOverlay{padding:14px!important}
+      #serviceEditBox{
+        width:min(980px,92vw)!important;
+        height:auto!important;
+        max-height:86vh!important;
+        min-height:0!important;
+        padding:11px 13px!important;
+        overflow:hidden!important;
+      }
+      #serviceEditHeader{margin:0 0 6px!important;padding:0 0 6px!important;min-height:30px!important}
+      #serviceEditTitle{font-size:18px!important}
+      #serviceEditHeaderActions{gap:6px!important}
+      #serviceEditPrintReceipt,#serviceEditCopySummary,#serviceEditClose{padding:7px 10px!important;font-size:11px!important}
+      #serviceEditBox>#order{
+        display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+        width:100%!important;height:auto!important;min-height:0!important;
+        max-height:calc(86vh - 58px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+        gap:4px!important;margin:0!important;
+      }
+      #serviceEditBox #order>.grid{
+        display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;
+        gap:4px!important;row-gap:4px!important;
+      }
+      #serviceEditBox #order .field{gap:2px!important;margin:0!important;min-width:0!important}
+      #serviceEditBox #order .field label{font-size:8.5px!important;line-height:1!important}
+      #serviceEditBox #order input,#serviceEditBox #order select{
+        height:28px!important;min-height:28px!important;padding:3px 6px!important;
+        font-size:10.5px!important;box-sizing:border-box!important;min-width:0!important;
+      }
+      /* Linha do veículo: placa e pedido recebem menos espaço que marca/modelo. */
+      #serviceEditBox #order .field:has(#vehicle){grid-column:span 4!important}
+      #serviceEditBox #order .field:has(#plate){grid-column:span 2!important}
+      #serviceEditBox #order .field:has(#pedido){grid-column:span 2!important}
+      #serviceEditBox #order .field:has(#payment){grid-column:span 4!important}
+      /* Dados do cliente: telefone, CEP, número e UF ocupam só o necessário. */
+      #serviceEditBox #order #launchClientDetails{padding:7px 9px!important;margin-top:1px!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-title{font-size:11px!important;margin-bottom:5px!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid{gap:4px 6px!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-phone-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-email-field{grid-column:span 4!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-cep-field{grid-column:span 1!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-address-field{grid-column:span 3!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-number-field{grid-column:span 1!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-neighborhood-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-complement-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-city-field{grid-column:span 2!important}
+      #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-uf-field{grid-column:span 1!important}
+      #serviceEditBox #order #launchClientDetails .cnpj-lookup-wrap .cnpj-lookup-btn{min-height:28px!important;padding:4px 7px!important;font-size:9px!important}
+      /* Serviços: descrição mais curta; colunas financeiras compactas e alinhadas. */
+      #serviceEditBox #order .sectiontitle{margin:0 0 3px!important}
+      #serviceEditBox #order .sectiontitle h3{font-size:11px!important}
+      #serviceEditBox #order .sectiontitle span{font-size:8px!important}
+      #serviceEditBox #order .services{height:auto!important;max-height:none!important;overflow:visible!important}
+      #serviceEditBox #order #rows{height:auto!important;max-height:none!important;overflow:visible!important}
+      #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{
+        display:grid!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+        grid-template-columns:minmax(0,2.1fr) minmax(76px,.82fr) minmax(76px,.82fr) minmax(58px,.58fr) minmax(55px,.55fr) minmax(112px,1.12fr) 24px!important;
+        gap:4px!important;align-items:center!important;
+      }
+      #serviceEditBox #order .svc-head{padding:5px 6px!important;font-size:8px!important;line-height:1.05!important}
+      #serviceEditBox #order .svc-row{padding:3px 6px!important;min-height:30px!important}
+      #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{
+        width:100%!important;height:26px!important;min-height:26px!important;
+        padding:2px 5px!important;font-size:9.5px!important;box-sizing:border-box!important;
+      }
+      #serviceEditBox #order .svc-row input[type="number"],
+      #serviceEditBox #order .svc-row .sale,
+      #serviceEditBox #order .svc-row .cost,
+      #serviceEditBox #order .svc-row .freight,
+      #serviceEditBox #order .svc-row .tax{text-align:right!important;font-variant-numeric:tabular-nums!important}
+      #serviceEditBox #order #add{padding:5px 8px!important;margin-top:3px!important;font-size:9px!important}
+      #serviceEditBox #order .order-notes-field textarea{height:42px!important;min-height:42px!important;max-height:50px!important;padding:5px 7px!important;font-size:10px!important}
+      #serviceEditBox #order #discountPercent{max-width:95px!important}
+      #serviceEditBox #order .totals{gap:5px!important;margin:1px 0 0!important}
+      #serviceEditBox #order .metric{padding:5px 7px!important}
+      #serviceEditBox #order .metric small{font-size:8px!important}
+      #serviceEditBox #order .metric b{font-size:12px!important;margin-top:2px!important}
+      #serviceEditBox #order .totals .metric:last-child{padding:5px 9px!important}
+      #serviceEditBox #order .totals .metric:last-child small{font-size:8px!important}
+      #serviceEditBox #order .totals .metric:last-child b{font-size:16px!important;margin-top:2px!important}
+      #serviceEditBox #order .grand{font-size:12px!important;margin:0!important;padding:0!important}
+      #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin-top:3px!important;padding:5px 0 0!important;background:#fff!important}
+      #serviceEditBox #order .foot .btn{min-height:30px!important;padding:5px 10px!important;font-size:10px!important}
+      @media(max-width:700px){
+        #serviceEditBox{width:96vw!important;max-height:94vh!important;padding:8px!important}
+        #serviceEditBox>#order{max-height:calc(94vh - 55px)!important}
+        #serviceEditBox #order .field:has(#vehicle),
+        #serviceEditBox #order .field:has(#plate),
+        #serviceEditBox #order .field:has(#pedido),
+        #serviceEditBox #order .field:has(#payment){grid-column:span 3!important}
+        #serviceEditBox #order #launchClientDetails .client-launch-grid>.field{grid-column:span 3!important}
+        #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-reason-field,
+        #serviceEditBox #order #launchClientDetails .client-launch-grid>.client-cnpj-field{grid-column:span 6!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
