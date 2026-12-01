@@ -167,6 +167,72 @@
         #serviceEditBox #order .order-notes-field textarea{height:45px!important;min-height:45px!important;max-height:55px!important}
         #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin-top:auto!important;background:#fff!important}
       }
+
+      /* REFINO VISUAL: popup proporcional, campos compactos e colunas numéricas alinhadas. */
+      #serviceEditOverlay{padding:16px!important;align-items:center!important;justify-content:center!important}
+      #serviceEditBox{
+        width:min(1120px,94vw)!important;
+        height:auto!important;
+        max-height:88vh!important;
+        min-height:0!important;
+        padding:12px 14px!important;
+        overflow:hidden!important;
+        border-radius:14px!important;
+      }
+      #serviceEditHeader{flex:0 0 auto!important;margin:0 0 8px!important;padding:0 0 7px!important}
+      #serviceEditTitle{font-size:19px!important}
+      #serviceEditBox>#order{
+        display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+        min-height:0!important;max-height:calc(88vh - 78px)!important;
+        overflow-y:auto!important;overflow-x:hidden!important;gap:5px!important;
+      }
+      #serviceEditBox #order>.grid{gap:5px!important;row-gap:5px!important}
+      #serviceEditBox #order .field{gap:2px!important;margin:0!important;min-width:0!important}
+      #serviceEditBox #order .field label{font-size:9px!important;line-height:1.05!important}
+      #serviceEditBox #order input,#serviceEditBox #order select{
+        height:30px!important;min-height:30px!important;padding:4px 7px!important;
+        font-size:11px!important;min-width:0!important;
+      }
+      #serviceEditBox #order .sectiontitle{margin:0 0 4px!important}
+      #serviceEditBox #order .sectiontitle h3{font-size:12px!important}
+      #serviceEditBox #order .sectiontitle span{font-size:9px!important}
+      #serviceEditBox #order .services{width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important}
+      #serviceEditBox #order #rows{height:auto!important;max-height:none!important;overflow:visible!important}
+      #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{
+        display:grid!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;
+        grid-template-columns:minmax(0,2.15fr) minmax(92px,.9fr) minmax(92px,.9fr) minmax(78px,.75fr) minmax(95px,.85fr) minmax(125px,1.1fr) 28px!important;
+        gap:6px!important;align-items:center!important;
+      }
+      #serviceEditBox #order .svc-head{padding:6px 7px!important;font-size:9px!important;line-height:1.1!important}
+      #serviceEditBox #order .svc-row{padding:4px 7px!important;min-height:34px!important}
+      #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{
+        width:100%!important;height:29px!important;min-height:29px!important;
+        padding:4px 6px!important;font-size:10px!important;box-sizing:border-box!important;
+      }
+      #serviceEditBox #order .svc-row .sale,
+      #serviceEditBox #order .svc-row .cost,
+      #serviceEditBox #order .svc-row .freight,
+      #serviceEditBox #order .svc-row .tax,
+      #serviceEditBox #order .svc-row input[type="number"]{text-align:right!important;font-variant-numeric:tabular-nums!important}
+      #serviceEditBox #order #add{padding:6px 9px!important;font-size:10px!important;margin-top:4px!important}
+      #serviceEditBox #order .order-notes-field textarea{height:54px!important;min-height:54px!important;max-height:70px!important;padding:7px 9px!important;font-size:11px!important}
+      #serviceEditBox #order #discountPercent{max-width:120px!important}
+      #serviceEditBox #order .totals{gap:6px!important;margin:2px 0 0!important}
+      #serviceEditBox #order .metric{padding:7px 9px!important}
+      #serviceEditBox #order .metric small{font-size:9px!important}
+      #serviceEditBox #order .metric b{font-size:13px!important;margin-top:3px!important}
+      #serviceEditBox #order .totals .metric:last-child{padding:7px 11px!important}
+      #serviceEditBox #order .totals .metric:last-child b{font-size:18px!important}
+      #serviceEditBox #order .grand{font-size:14px!important;margin:0!important}
+      #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;flex:0 0 auto!important;margin-top:5px!important;padding:7px 0 2px!important;background:#fff!important}
+      #serviceEditBox #order .foot .btn{min-height:34px!important;padding:6px 12px!important;font-size:11px!important}
+      @media(max-width:700px){
+        #serviceEditBox{width:96vw!important;max-height:94vh!important;padding:9px!important}
+        #serviceEditBox>#order{max-height:calc(94vh - 70px)!important}
+        #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{
+          grid-template-columns:minmax(0,1.7fr) minmax(65px,.8fr) minmax(65px,.8fr) minmax(60px,.7fr) minmax(90px,1fr) 25px!important;
+        }
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
