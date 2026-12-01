@@ -173,15 +173,22 @@
     let lastClientName='',lastClientSignature='';
     const fillFromName=force=>{
       const name=(document.getElementById('clientInput')?.value||'').trim().toLowerCase();
-      /* Sem nome digitado, não procurar nem preencher qualquer cadastro. */
-      if(!name){clearLaunchFields();lastClientName='';lastClientSignature='';return;}
+      /* Campo de identificação vazio não pode apagar dados digitados manualmente,
+         como CNPJ, telefone ou endereço. A limpeza acontece no reset do formulário. */
+      if(!name)return;
       const c=getClient();
       const signature=c?JSON.stringify([c.id,c.reason_social,c.cpf_cnpj,c.phone,c.email,c.cep,c.address,c.address_number,c.neighborhood,c.complement,c.city,c.uf]):'';
       if(!force&&name===lastClientName&&signature===lastClientSignature)return;
+      const changed=name!==lastClientName;
       lastClientName=name;lastClientSignature=signature;
       if(c)setFields(c);
+      else if(changed)clearLaunchFields();
     };
-    document.getElementById('clientInput')?.addEventListener('input',()=>fillFromName(false));
+    document.getElementById('clientInput')?.addEventListener('input',()=>{
+      const name=(document.getElementById('clientInput')?.value||'').trim();
+      if(!name){clearLaunchFields();lastClientName='';lastClientSignature='';return;}
+      fillFromName(false);
+    });
     /* O reset do formulário representa um lançamento novo: limpa também os
        campos extras que são montados dinamicamente pelo auth-fix. */
     order.addEventListener('reset',()=>{setTimeout(()=>{clearLaunchFields();lastClientName='';lastClientSignature='';},0)});
