@@ -13,7 +13,7 @@
   function addStyle(){
     if($('freight-final-style')) return;
     const s=document.createElement('style'); s.id='freight-final-style'; s.textContent=`
-      .svc-head,.svc-row{grid-template-columns:minmax(220px,2.8fr) minmax(92px,1fr) minmax(92px,1fr) minmax(92px,1fr) minmax(92px,1fr) minmax(132px,1.25fr) 34px;gap:7px;min-width:0}
+      .svc-head,.svc-row{grid-template-columns:minmax(0,2.45fr) minmax(90px,.95fr) minmax(90px,.95fr) minmax(82px,.82fr) minmax(82px,.82fr) minmax(132px,1.2fr) 28px;gap:5px;min-width:0}
       .edit-svc-head,.edit-svc-row{grid-template-columns:minmax(210px,2.7fr) minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) minmax(90px,1fr) minmax(125px,1.2fr) 34px;gap:7px;min-width:0}
       .svc-head .freight-head,.edit-svc-head .freight-head{display:block}
       .svc-row .freight,.edit-svc-row .freight{width:100%;text-align:right}
@@ -23,9 +23,10 @@
 
   function header(){
     document.querySelectorAll('.svc-head,.edit-svc-head').forEach(h=>{
-      if(h.querySelector('.freight-head')) return;
       const cost=[...h.children].find(x=>/custo/i.test(x.textContent.trim()));
-      if(cost){const x=document.createElement('span');x.className='freight-head';x.textContent='Valor de frete';cost.after(x)}
+      let x=h.querySelector('.freight-head');
+      if(!x){x=document.createElement('span');x.className='freight-head';x.textContent='Valor de frete'}
+      if(cost)cost.after(x);else h.appendChild(x);
     });
   }
 
@@ -36,10 +37,12 @@
       f=document.createElement('input');
       f.className='freight money'; f.inputMode='decimal'; f.placeholder='R$ 0,00';
       const cost=row.querySelector('.cost,.fc'), tax=row.querySelector('.tax,.ft');
-      if(cost&&tax) tax.before(f); else row.appendChild(f);
+      if(cost)cost.after(f);else if(tax)tax.before(f);else row.appendChild(f);
       f.addEventListener('input',()=>{calcNew();calcEdit()});
       f.addEventListener('blur',()=>{const n=num(f.value);f.value=fmt(n);calcNew();calcEdit()});
     }
+    const cost=row.querySelector('.cost,.fc');
+    if(cost&&f.previousElementSibling!==cost)cost.after(f);
     if(value!==undefined&&value!==null) f.value=fmt(value);
     return f;
   }
@@ -169,7 +172,8 @@
     if(!a.length)return toast('Adicione pelo menos um serviço ou produto');
     cloud('Salvando...');
     const clientName=$('clientInput').value.trim();
-    const selectedClientId=$('clientInput').dataset.selectedClientId;\n    let c=selectedClientId?clients.find(x=>String(x.id)===String(selectedClientId)):null;\n    if(!c)c=clients.find(x=>[x.name,x.reason_social,x.razao_social].some(v=>String(v||'').trim().toLowerCase()===clientName.toLowerCase()) ||
+    const selectedClientId=$('clientInput').dataset.selectedClientId;
+    let c=selectedClientId?clients.find(x=>String(x.id)===String(selectedClientId)):null;\n    if(!c)c=clients.find(x=>[x.name,x.reason_social,x.razao_social].some(v=>String(v||'').trim().toLowerCase()===clientName.toLowerCase()) ||
       (String($('launchClientCnpj')?.value||'').replace(/\\D/g,'')&&String(x.cpf_cnpj||'').replace(/\\D/g,'')===String($('launchClientCnpj').value||'').replace(/\\D/g,'')));
     const clientSave=await persistLaunchClientDetails(clientName,c);
     if(!clientSave.ok){cloud('Erro ao salvar cliente',false);return toast('Não foi possível salvar os dados do cliente: '+clientSave.error)}
