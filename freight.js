@@ -173,7 +173,8 @@
     cloud('Salvando...');
     const clientName=$('clientInput').value.trim();
     const selectedClientId=$('clientInput').dataset.selectedClientId;
-    let c=selectedClientId?clients.find(x=>String(x.id)===String(selectedClientId)):null;\n    if(!c)c=clients.find(x=>[x.name,x.reason_social,x.razao_social].some(v=>String(v||'').trim().toLowerCase()===clientName.toLowerCase()) ||
+    let c=selectedClientId?clients.find(x=>String(x.id)===String(selectedClientId)):null;
+    if(!c)c=clients.find(x=>[x.name,x.reason_social,x.razao_social].some(v=>String(v||'').trim().toLowerCase()===clientName.toLowerCase()) ||
       (String($('launchClientCnpj')?.value||'').replace(/\\D/g,'')&&String(x.cpf_cnpj||'').replace(/\\D/g,'')===String($('launchClientCnpj').value||'').replace(/\\D/g,'')));
     const clientSave=await persistLaunchClientDetails(clientName,c);
     if(!clientSave.ok){cloud('Erro ao salvar cliente',false);return toast('Não foi possível salvar os dados do cliente: '+clientSave.error)}
