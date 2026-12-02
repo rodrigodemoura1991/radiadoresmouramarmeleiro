@@ -401,6 +401,15 @@
       #serviceEditBox #order .svc-row{
         grid-template-columns:minmax(0,2.25fr) minmax(95px,1fr) minmax(95px,1fr) minmax(82px,.86fr) minmax(92px,.96fr) minmax(132px,1.18fr) 28px!important;
       }
+
+      /* Ordem fixa: descrição, venda, custo, frete, alíquota, situação, remover. */
+      #serviceEditBox #order .svc-head,
+      #serviceEditBox #order .svc-row{
+        grid-template-columns:minmax(0,2.45fr) minmax(90px,.95fr) minmax(90px,.95fr) minmax(82px,.82fr) minmax(82px,.82fr) minmax(132px,1.2fr) 28px!important;
+        gap:5px!important;align-items:center!important;min-width:0!important;width:100%!important;
+      }
+      #serviceEditBox #order .svc-head .freight-head{display:block!important;visibility:visible!important}
+      #serviceEditBox #order .svc-row .freight{display:block!important;visibility:visible!important;width:100%!important;min-width:0!important;text-align:right!important}
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
