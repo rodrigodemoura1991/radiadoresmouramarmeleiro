@@ -365,6 +365,33 @@
         #serviceEditBox{width:96vw!important;max-height:95vh!important;padding:9px!important}
         #serviceEditBox>#order{max-height:calc(95vh - 58px)!important}
       }
+
+      /* Ajuste 10% maior + colunas da linha de serviço alinhadas. */
+      #serviceEditOverlay{padding:10px!important}
+      #serviceEditBox{width:min(1240px,97vw)!important;max-height:96vh!important;padding:14px 16px!important}
+      #serviceEditBox>#order{max-height:calc(96vh - 66px)!important}
+      #serviceEditBox #order .svc-head,
+      #serviceEditBox #order .svc-row{
+        display:grid!important;
+        grid-template-columns:minmax(0,2.55fr) minmax(92px,.95fr) minmax(92px,.95fr) minmax(72px,.72fr) minmax(72px,.72fr) minmax(132px,1.2fr) 28px!important;
+        gap:5px!important;
+        align-items:center!important;
+        width:100%!important;
+        min-width:0!important;
+        box-sizing:border-box!important;
+      }
+      #serviceEditBox #order .svc-head>*{min-width:0!important}
+      #serviceEditBox #order .svc-row>*{min-width:0!important;width:100%!important;box-sizing:border-box!important}
+      #serviceEditBox #order .svc-row .tax{display:block!important;visibility:visible!important;opacity:1!important;text-align:right!important}
+      #serviceEditBox #order .svc-row .status{display:block!important;visibility:visible!important;opacity:1!important}
+      #serviceEditBox #order .svc-row>button{width:28px!important;min-width:28px!important}
+      #serviceEditBox #order .svc-head{font-size:8.5px!important}
+      #serviceEditBox #order .svc-row input,#serviceEditBox #order .svc-row select{height:29px!important;min-height:29px!important}
+      @media(max-width:700px){
+        #serviceEditBox{width:97vw!important;max-height:96vh!important;padding:9px!important}
+        #serviceEditBox>#order{max-height:calc(96vh - 60px)!important}
+        #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{grid-template-columns:minmax(0,1.8fr) minmax(66px,.8fr) minmax(66px,.8fr) minmax(55px,.65fr) minmax(55px,.65fr) minmax(90px,1fr) 24px!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
