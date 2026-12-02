@@ -24,7 +24,7 @@
   function header(){
     document.querySelectorAll('.svc-head,.edit-svc-head').forEach(h=>{
       if(h.querySelector('.freight-head')) return;
-      const cost=[...h.children].find(x=>x.textContent.trim().toLowerCase()==='custo');
+      const cost=[...h.children].find(x=>/custo/i.test(x.textContent.trim()));
       if(cost){const x=document.createElement('span');x.className='freight-head';x.textContent='Valor de frete';cost.after(x)}
     });
   }
