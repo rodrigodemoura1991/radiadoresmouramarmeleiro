@@ -3,19 +3,11 @@
   'use strict';
 
   function addHeaders(){
-    document.querySelectorAll('.svc-head').forEach(h=>{
-      if(!h.querySelector('.freight-head')){
-        const cost=[...h.children].find(x=>x.textContent.trim().toLowerCase()==='custo');
-        const s=document.createElement('span');s.className='freight-head';s.textContent='Frete';
-        cost?cost.after(s):h.appendChild(s);
-      }
-    });
-    document.querySelectorAll('.edit-svc-head').forEach(h=>{
-      if(!h.querySelector('.freight-head')){
-        const cost=[...h.children].find(x=>x.textContent.trim().toLowerCase()==='custo');
-        const s=document.createElement('span');s.className='freight-head';s.textContent='Frete';
-        cost?cost.after(s):h.appendChild(s);
-      }
+    document.querySelectorAll('.svc-head,.edit-svc-head').forEach(h=>{
+      const cost=[...h.children].find(x=>/custo/i.test(x.textContent.trim()));
+      let s=h.querySelector('.freight-head');
+      if(!s){s=document.createElement('span');s.className='freight-head';s.textContent='Valor de frete';}
+      if(cost)cost.after(s);else h.appendChild(s);
     });
   }
 
