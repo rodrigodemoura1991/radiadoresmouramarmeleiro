@@ -392,6 +392,15 @@
         #serviceEditBox>#order{max-height:calc(96vh - 60px)!important}
         #serviceEditBox #order .svc-head,#serviceEditBox #order .svc-row{grid-template-columns:minmax(0,1.8fr) minmax(66px,.8fr) minmax(66px,.8fr) minmax(55px,.65fr) minmax(55px,.65fr) minmax(90px,1fr) 24px!important}
       }
+
+      /* Rótulos completos dos cinco campos de preço/status. */
+      #serviceEditBox #order .svc-head{
+        grid-template-columns:minmax(0,2.25fr) minmax(95px,1fr) minmax(95px,1fr) minmax(82px,.86fr) minmax(92px,.96fr) minmax(132px,1.18fr) 28px!important;
+        font-size:8px!important;line-height:1.15!important;
+      }
+      #serviceEditBox #order .svc-row{
+        grid-template-columns:minmax(0,2.25fr) minmax(95px,1fr) minmax(95px,1fr) minmax(82px,.86fr) minmax(92px,.96fr) minmax(132px,1.18fr) 28px!important;
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
