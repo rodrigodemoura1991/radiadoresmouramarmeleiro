@@ -445,8 +445,8 @@
   function ensurePopup(){
     if(popup)return;css();popup=document.createElement('div');popup.id='serviceEditOverlay';popup.className='hidden';
     popup.innerHTML='<div id="serviceEditBox" role="dialog" aria-modal="true"><div id="serviceEditHeader"><h2 id="serviceEditTitle">Editar lançamento</h2><div id="serviceEditHeaderActions"><button type="button" id="serviceEditCopySummary">Copiar resumo</button><button type="button" id="serviceEditPrintReceipt">Imprimir</button><button type="button" id="serviceEditClose">Fechar ×</button></div></div></div>';
-    document.body.appendChild(popup);
-    $('serviceEditClose').onclick=close;
+    document.body.appendChild(popup);popup.style.display='none';popup.setAttribute('aria-hidden','true');
+    $('serviceEditClose').onclick=function(e){e.preventDefault();e.stopPropagation();close()};
     $('serviceEditCopySummary').addEventListener('click',async function(e){
       e.preventDefault();e.stopPropagation();
       const moneyValue=value=>{
@@ -532,7 +532,7 @@
   function close(){
     if(!opened)return;const form=$('order');
     if(form&&originalParent){if(originalNext&&originalNext.parentNode===originalParent)originalParent.insertBefore(form,originalNext);else originalParent.appendChild(form)}
-    popup?.classList.add('hidden');window.__serviceEditCurrentOrderId=null;document.documentElement.classList.remove('service-edit-popup-html');document.body.classList.remove('service-edit-popup-open');opened=false;if(originalParent)originalParent.style.display=originalParentDisplay;if($('clear')&&originalClearText!==null){$('clear').textContent=originalClearText;$('clear').onclick=originalClearOnclick;}originalParent=null;originalNext=null;currentOrderId=null;creating=false;$('serviceEditPrintReceipt')?.classList.remove('hidden');
+    if(popup){popup.classList.add('hidden');popup.style.display='none';popup.setAttribute('aria-hidden','true')}window.__serviceEditCurrentOrderId=null;document.documentElement.classList.remove('service-edit-popup-html');document.body.classList.remove('service-edit-popup-open');opened=false;if(originalParent)originalParent.style.display=originalParentDisplay;if($('clear')&&originalClearText!==null){$('clear').textContent=originalClearText;$('clear').onclick=originalClearOnclick;}originalParent=null;originalNext=null;currentOrderId=null;creating=false;$('serviceEditPrintReceipt')?.classList.remove('hidden');
   }
   function configureDeliveryControl(){
     const checkbox=$('notDelivered'),exit=$('exit');
@@ -565,7 +565,7 @@
     $('entry').value=todayLocal;$('exit').value=todayLocal;
     const deliveryCheckbox=$('notDelivered');if(deliveryCheckbox)deliveryCheckbox.checked=false;
     $('exit').disabled=false;
-    $('serviceEditBox').appendChild(form);popup.classList.remove('hidden');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
+    $('serviceEditBox').appendChild(form);popup.classList.remove('hidden');popup.style.display='flex';popup.setAttribute('aria-hidden','false');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
     $('serviceEditTitle').textContent='Novo lançamento de serviço';$('serviceEditPrintReceipt')?.classList.add('hidden');$('serviceEditCopySummary')?.classList.add('hidden');
     const save=form.querySelector('button[type="submit"]');if(save)save.textContent='Salvar lançamento';
     const clear=$('clear');if(clear){clear.textContent='Cancelar';clear.onclick=e=>{e.preventDefault();e.stopPropagation();close()}}
@@ -573,7 +573,7 @@
   }
   function open(id){
     if(!id)return;const edit=window.editOrder,form=$('order');if(typeof edit!=='function'||!form)return;const matchedOrder=(window.orders||[]).find(x=>String(x.id)===String(id));if(!matchedOrder){if(typeof window.toast==='function')window.toast('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');else alert('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');return;}ensurePopup();creating=false;currentOrderId=String(matchedOrder.id);
-    originalParent=form.parentNode;originalNext=form.nextSibling;window.__serviceEditCurrentOrderId=String(matchedOrder.id);$('serviceEditBox').appendChild(form);popup.classList.remove('hidden');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
+    originalParent=form.parentNode;originalNext=form.nextSibling;window.__serviceEditCurrentOrderId=String(matchedOrder.id);$('serviceEditBox').appendChild(form);popup.classList.remove('hidden');popup.style.display='flex';popup.setAttribute('aria-hidden','false');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
     const nativeScrollTo=window.scrollTo;window.scrollTo=function(){};try{edit(matchedOrder.id);configureDeliveryControl()}finally{window.scrollTo=nativeScrollTo}
     const o=(window.orders||[]).find(x=>String(x.id)===String(id));$('serviceEditTitle').textContent=o?.numero_lancamento!=null?'Editar lançamento #'+o.numero_lancamento:'Editar lançamento';$('serviceEditCopySummary')?.classList.remove('hidden');
     const save=form.querySelector('button[type="submit"]');if(save)save.textContent='Salvar alterações';
@@ -600,6 +600,12 @@
     const side=document.querySelector('.side');
     if(side&&!$('launchNewService')){const b=document.createElement('button');b.type='button';b.id='launchNewService';b.className='btn primary';b.textContent='＋ Novo lançamento';b.style.width='100%';b.style.margin='0 0 16px';b.addEventListener('click',openNew);side.insertBefore(b,side.firstChild);}
     const toast=$('toast');if(toast){new MutationObserver(()=>{if(opened&&toast.textContent.includes('Lançamento salvo na nuvem'))close()}).observe(toast,{childList:true,subtree:true,characterData:true});}
+    // Fechamento por delegação: funciona também com toque no Safari/iOS.
+    document.addEventListener('click',function(e){
+      const closeButton=e.target.closest?.('#serviceEditClose');
+      if(!closeButton)return;
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();close();
+    },true);
     document.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();close();}
     },true);
