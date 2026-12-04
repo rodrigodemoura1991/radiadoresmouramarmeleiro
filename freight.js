@@ -47,11 +47,43 @@
     return f;
   }
 
+  function decorateServiceRow(row, editing=false){
+    if(!row)return;
+    const fields=editing?[
+      ['.fd','description','Descrição serviço / produto'],
+      ['.fs','sale','Valor de venda (R$)'],
+      ['.fc','cost','Valor de custo (R$)'],
+      ['.freight','freight','Valor de frete (R$)'],
+      ['.ft','tax','Alíquota imposto (%)'],
+      ['.fst','status','Situação do serviço']
+    ]:[
+      ['.desc','description','Descrição serviço / produto'],
+      ['.sale','sale','Valor de venda (R$)'],
+      ['.cost','cost','Valor de custo (R$)'],
+      ['.freight','freight','Valor de frete (R$)'],
+      ['.tax','tax','Alíquota imposto (%)'],
+      ['.status','status','Situação do serviço']
+    ];
+    fields.forEach(([selector,key,label])=>{
+      const control=row.querySelector(selector);
+      if(!control)return;
+      control.setAttribute('aria-label',label);
+      if(control.tagName==='INPUT'&&!control.placeholder)control.placeholder=label;
+      if(control.parentElement?.classList.contains('svc-mobile-field'))return;
+      const wrap=document.createElement('div');
+      wrap.className='svc-mobile-field';
+      wrap.dataset.field=key;
+      wrap.dataset.label=label;
+      control.parentNode.insertBefore(wrap,control);
+      wrap.appendChild(control);
+    });
+  }
+
   function patchNewRows(){
     document.querySelectorAll('#rows .svc-row').forEach(r=>{
       const existing=r.querySelector('.freight');
-      if(existing) return;
-      freightInput(r,r.dataset.freightValue ?? 0);
+      if(!existing)freightInput(r,r.dataset.freightValue ?? 0);
+      decorateServiceRow(r,false);
     });
     header();
   }
@@ -62,7 +94,7 @@
     function wrapped(item={}){
       old(item);
       const r=$('rows')?.lastElementChild;
-      if(r){r.dataset.freightValue=item.freight_value??0;freightInput(r,item.freight_value??0)}
+      if(r){r.dataset.freightValue=item.freight_value??0;freightInput(r,item.freight_value??0);decorateServiceRow(r,false)}
       calcNew();
     }
     wrapped.__freightFinal=true; window.addRow=wrapped;
@@ -193,8 +225,8 @@
   function patchEditRows(){
     document.querySelectorAll('#fixRows .edit-svc-row').forEach(r=>{
       const existing=r.querySelector('.freight');
-      if(existing) return;
-      freightInput(r, r.dataset.freightValue ?? 0);
+      if(!existing)freightInput(r,r.dataset.freightValue ?? 0);
+      decorateServiceRow(r,true);
     });
     header(); calcEdit();
   }
