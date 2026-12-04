@@ -70,7 +70,7 @@
       #serviceEditCopySummary{border:0!important;border-radius:9px!important;padding:9px 14px!important;background:#0f766e!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
       #serviceEditCopySummary:hover{background:#0b625c!important}
       #serviceEditClose{border:0!important;border-radius:9px!important;padding:9px 14px!important;background:#eee!important;color:#172033!important;font-weight:800!important;cursor:pointer!important}
-      #serviceEditBox>#order{display:block!important;width:100%!important;max-width:none!important;margin:0!important}
+      #serviceEditBox>#order{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;width:100%!important;max-width:none!important;margin:0!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important}
       #allServicesList .service-actions-v2{display:flex!important;justify-content:flex-end!important;gap:8px!important;margin-top:10px!important}
       #allServicesList .service-edit-btn{border:0!important;border-radius:9px!important;padding:8px 13px!important;background:#172033!important;color:#fff!important;font-weight:800!important;cursor:pointer!important}
       @media(max-width:700px){#serviceEditOverlay{padding:5px!important}#serviceEditBox{width:100%!important;max-height:99vh!important;padding:11px!important;border-radius:12px!important}#serviceEditTitle{font-size:19px!important}}
@@ -410,6 +410,36 @@
       }
       #serviceEditBox #order .svc-head .freight-head{display:block!important;visibility:visible!important}
       #serviceEditBox #order .svc-row .freight{display:block!important;visibility:visible!important;width:100%!important;min-width:0!important;text-align:right!important}
+      /* iOS modal: formulário rolável e rodapé sem sobreposição. */
+      @media(max-width:700px){
+        #serviceEditOverlay{position:fixed!important;inset:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;overflow:hidden!important}
+        #serviceEditOverlay #serviceEditBox{display:flex!important;flex-direction:column!important;width:100%!important;max-width:100%!important;height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px)!important;min-height:0!important;overflow:hidden!important;padding:10px 12px calc(8px + env(safe-area-inset-bottom))!important;border-radius:18px 18px 0 0!important}
+        #serviceEditOverlay #serviceEditHeader{position:relative!important;top:auto!important;z-index:10!important;flex:0 0 auto!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;margin:0 0 8px!important;padding:0 0 8px!important;background:#fff!important}
+        #serviceEditOverlay #serviceEditTitle{flex:1 1 100%!important;font-size:19px!important;line-height:1.2!important}
+        #serviceEditOverlay #serviceEditHeaderActions{display:flex!important;flex-wrap:wrap!important;gap:6px!important;width:100%!important}
+        #serviceEditOverlay #serviceEditHeaderActions>*{flex:1 1 90px!important;min-width:0!important;min-height:40px!important;padding:7px 8px!important;font-size:12px!important}
+        #serviceEditOverlay #serviceEditBox>#order{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;padding:0 1px 12px!important;gap:8px!important;-webkit-overflow-scrolling:touch!important}
+        #serviceEditOverlay #serviceEditBox>#order>.grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:7px!important;flex:0 0 auto!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox>#order>.grid>[class*="g"]{min-width:0!important;grid-column:span 3!important;width:auto!important}
+        #serviceEditOverlay #serviceEditBox>#order>.grid>.g8,#serviceEditOverlay #serviceEditBox>#order>.grid>.g12,#serviceEditOverlay #serviceEditBox>#order>.grid>.section{grid-column:1/-1!important}
+        #serviceEditOverlay #serviceEditBox #order .field{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox #order .field label{font-size:12px!important;line-height:1.2!important}
+        #serviceEditOverlay #serviceEditBox #order input,#serviceEditOverlay #serviceEditBox #order select{box-sizing:border-box!important;width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:48px!important;padding:8px 10px!important;font-size:16px!important;line-height:1.2!important}
+        #serviceEditOverlay #serviceEditBox #order input[type="checkbox"]{width:22px!important;height:22px!important;min-height:22px!important;max-height:22px!important;flex:0 0 22px!important}
+        #serviceEditOverlay #serviceEditBox #order .services{max-height:none!important;overflow:visible!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-head{display:none!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-mobile-field{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-mobile-field::before{content:attr(data-label)!important;font-size:11px!important;font-weight:800!important;line-height:1.2!important;color:var(--muted)!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-mobile-field[data-field="description"],#serviceEditOverlay #serviceEditBox #order .svc-mobile-field[data-field="status"]{grid-column:1/-1!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-row input,#serviceEditOverlay #serviceEditBox #order .svc-row select{height:40px!important;min-height:40px!important;max-height:44px!important;font-size:16px!important;padding:7px 8px!important}
+        #serviceEditOverlay #serviceEditBox #order .svc-row>button{grid-column:1/-1!important;width:100%!important;min-height:40px!important}
+        #serviceEditOverlay #serviceEditBox #order .totals{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;min-width:0!important}
+        #serviceEditOverlay #serviceEditBox #order .totals .metric:last-child{grid-column:1/-1!important}
+        #serviceEditOverlay #serviceEditBox #order .order-notes-field textarea{width:100%!important;height:76px!important;min-height:76px!important;max-height:120px!important;box-sizing:border-box!important;font-size:16px!important}
+        #serviceEditOverlay #serviceEditBox #order .foot{position:sticky!important;bottom:0!important;z-index:15!important;display:flex!important;flex-wrap:wrap!important;gap:8px!important;flex:0 0 auto!important;margin-top:8px!important;padding:10px 0 calc(5px + env(safe-area-inset-bottom))!important;background:#fff!important;border-top:1px solid #e5e7eb!important}
+        #serviceEditOverlay #serviceEditBox #order .foot .btn{flex:1 1 120px!important;width:auto!important;min-height:46px!important;height:auto!important;padding:10px 12px!important;font-size:14px!important}
+      }
     `;document.head.appendChild(s);
   }
   function ensurePopup(){
@@ -542,9 +572,9 @@
     setTimeout(()=>$('clientInput')?.focus(),50);
   }
   function open(id){
-    if(!id)return;const edit=window.editOrder,form=$('order');if(typeof edit!=='function'||!form)return;ensurePopup();creating=false;currentOrderId=String(id);
-    originalParent=form.parentNode;originalNext=form.nextSibling;window.__serviceEditCurrentOrderId=String(id);$('serviceEditBox').appendChild(form);popup.classList.remove('hidden');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
-    const nativeScrollTo=window.scrollTo;window.scrollTo=function(){};try{edit(String(id));configureDeliveryControl()}finally{window.scrollTo=nativeScrollTo}
+    if(!id)return;const edit=window.editOrder,form=$('order');if(typeof edit!=='function'||!form)return;const matchedOrder=(window.orders||[]).find(x=>String(x.id)===String(id));if(!matchedOrder){if(typeof window.toast==='function')window.toast('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');else alert('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');return;}ensurePopup();creating=false;currentOrderId=String(matchedOrder.id);
+    originalParent=form.parentNode;originalNext=form.nextSibling;window.__serviceEditCurrentOrderId=String(matchedOrder.id);$('serviceEditBox').appendChild(form);popup.classList.remove('hidden');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
+    const nativeScrollTo=window.scrollTo;window.scrollTo=function(){};try{edit(matchedOrder.id);configureDeliveryControl()}finally{window.scrollTo=nativeScrollTo}
     const o=(window.orders||[]).find(x=>String(x.id)===String(id));$('serviceEditTitle').textContent=o?.numero_lancamento!=null?'Editar lançamento #'+o.numero_lancamento:'Editar lançamento';$('serviceEditCopySummary')?.classList.remove('hidden');
     const save=form.querySelector('button[type="submit"]');if(save)save.textContent='Salvar alterações';
     const clear=$('clear');if(clear){if(clear.dataset.popupOriginalText==null)clear.dataset.popupOriginalText=clear.textContent;clear.textContent='Cancelar';clear.onclick=e=>{e.preventDefault();e.stopPropagation();close()}}
