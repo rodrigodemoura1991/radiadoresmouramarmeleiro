@@ -323,3 +323,206 @@ input, select, textarea { accent-color: #173b67; }
     }
   }
 }
+
+
+/* CORREÇÃO ESPECÍFICA — modal de edição criado em app.js.
+   Evita que flex-basis global transforme Excluir em um bloco gigante
+   e que os botões cubram o conteúdo do formulário no Safari iOS. */
+@media (max-width:760px) {
+  #orderFixModal {
+    align-items:flex-end!important;
+    justify-content:center!important;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+    overflow:hidden!important;
+  }
+  #orderFixModal .modalbox {
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;
+    min-height:0!important;
+    margin:0!important;
+    padding:12px 12px calc(12px + env(safe-area-inset-bottom))!important;
+    overflow:hidden!important;
+    border-radius:18px 18px 0 0!important;
+    box-sizing:border-box!important;
+  }
+  #orderFixModal .modalhead {
+    position:relative!important;
+    top:auto!important;
+    flex:0 0 auto!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    margin:0 0 10px!important;
+    padding:0 0 9px!important;
+    background:#fff!important;
+    border-bottom:1px solid var(--line)!important;
+  }
+  #orderFixModal #fixEditForm {
+    display:flex!important;
+    flex:1 1 auto!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    max-height:none!important;
+    width:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    padding:0 0 12px!important;
+    gap:9px!important;
+  }
+  #orderFixModal #fixEditForm .order-edit-grid {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:9px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #orderFixModal #fixEditForm .order-edit-grid > * {
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+  }
+  #orderFixModal #fixEditForm .field {
+    display:flex!important;
+    flex-direction:column!important;
+    gap:4px!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  #orderFixModal #fixEditForm input,
+  #orderFixModal #fixEditForm select,
+  #orderFixModal #fixEditForm textarea {
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:44px!important;
+    height:auto!important;
+    font-size:16px!important;
+    box-sizing:border-box!important;
+  }
+  #orderFixModal #fixEditForm .edit-services {
+    width:100%!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  #orderFixModal #fixEditForm #fixRows {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:8px!important;
+    min-width:0!important;
+    width:100%!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;
+    min-width:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    padding:9px!important;
+    box-sizing:border-box!important;
+    border:1px solid var(--line)!important;
+    border-radius:11px!important;
+    background:#f8fafc!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row > * {
+    min-width:0!important;
+    max-width:100%!important;
+    width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row .svc-mobile-field {
+    display:flex!important;
+    flex-direction:column!important;
+    gap:4px!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row .svc-mobile-field::before {
+    content:attr(data-label)!important;
+    display:block!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+    font-weight:800!important;
+    color:var(--muted)!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row .svc-mobile-field[data-field="description"],
+  #orderFixModal #fixEditForm .edit-svc-row .svc-mobile-field[data-field="status"] {
+    grid-column:1/-1!important;
+  }
+  #orderFixModal #fixEditForm .edit-svc-row > button {
+    grid-column:1/-1!important;
+    min-height:40px!important;
+    height:auto!important;
+  }
+  #orderFixModal #fixEditForm .edit-totals {
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;
+    width:100%!important;
+  }
+  #orderFixModal #fixEditForm .edit-total {
+    min-width:0!important;
+    padding:9px!important;
+    overflow-wrap:anywhere!important;
+  }
+  #orderFixModal #fixEditForm .foot {
+    position:static!important;
+    inset:auto!important;
+    transform:none!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    flex:0 0 auto!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:8px 0 0!important;
+    padding:10px 0 calc(8px + env(safe-area-inset-bottom))!important;
+    border-top:1px solid var(--line)!important;
+    background:#fff!important;
+  }
+  #orderFixModal #fixEditForm .foot #fixDelete {
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:10px 12px!important;
+    flex:none!important;
+    align-self:auto!important;
+    font-size:14px!important;
+    line-height:1.2!important;
+    white-space:normal!important;
+  }
+  #orderFixModal #fixEditForm .foot > div {
+    grid-column:1/-1!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+  }
+  #orderFixModal #fixEditForm .foot button,
+  #orderFixModal #fixEditForm .foot > div button {
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:46px!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:10px 8px!important;
+    font-size:14px!important;
+    line-height:1.2!important;
+    white-space:normal!important;
+  }
+}
