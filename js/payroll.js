@@ -85,7 +85,7 @@ async function refreshProfits(){
  }catch(e){console.error(e);if(status)status.textContent='Não foi possível consultar os dois bancos: '+(e.message||e); }
 }
 async function save(){
- readState();const c=calculate();const payload={...state,calculation:c,saved_at:new Date().toISOString()};
+ readState();if(!state.profits)await refreshProfits();const c=calculate();const payload={...state,calculation:c,saved_at:new Date().toISOString()};
  const status=getEl('payStatus');status.textContent='Salvando...';
  const {error}=await sb.from('payroll_closings').upsert({company_id:MAIN,competence:state.competence,payload,updated_at:new Date().toISOString()},{onConflict:'company_id,competence'});
  if(error){status.textContent='Erro ao salvar: '+error.message;return}
@@ -108,7 +108,7 @@ function bind(){
 }
 function setCell(ws,cell,value){ws.getCell(cell).value=value;}
 async function exportExcel(){
- readState();const status=getEl('payStatus');const btn=getEl('payExcel');btn.disabled=true;status.textContent='Montando a planilha e os comprovantes...';
+ readState();if(!state.profits)await refreshProfits();const status=getEl('payStatus');const btn=getEl('payExcel');btn.disabled=true;status.textContent='Montando a planilha e os comprovantes...';
  try{
   if(!window.ExcelJS)throw new Error('Biblioteca de Excel não carregou. Atualize a página e tente novamente.');
   const c=calculate(),wb=new ExcelJS.Workbook();wb.creator='Radiadores Moura';wb.subject='Fechamento de pagamentos';wb.created=new Date();
