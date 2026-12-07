@@ -8,7 +8,7 @@ const dateNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 const moneyInput=(id,label,value=0)=>'<label>'+label+'<input type="number" step="0.01" min="0" id="'+id+'" value="'+Number(value||0)+'"></label>';
 let state=null,history=[];
 function defaults(period=dateNow()){return {competence:period,rate:4,employees:[
-{name:'RODRIGO DE MOURA',fixed:1000,extraLabel:'FIN MON',extraInstallment:25,extraTotal:48,extra:0,loanInstallment:26,loanTotal:46,deductions:[{label:'VIVO',value:0},{label:'PARCELA FINANCIAMENTO',value:0}]},
+{name:'RODRIGO DE MOURA',fixed:500,extraLabel:'FIN MON',extraInstallment:25,extraTotal:48,extra:0,loanInstallment:26,loanTotal:46,deductions:[{label:'VIVO',value:0},{label:'PARCELA FINANCIAMENTO',value:0}]},
 {name:'RAFAEL DE MOURA',fixed:500,extraLabel:'',extra:0,deductions:[]}
 ],shared:[{label:'VANDEL',value:0},{label:'RODRIGO',value:0},{label:'RAFAEL',value:0}],electricityDivisor:3};}
 function getEl(id){return document.getElementById(id)}
@@ -31,9 +31,9 @@ function renderShell(){
  <div class="payroll-grid">
  ${state.employees.map((e,i)=>`<div class="payroll-card payroll-employee" data-employee="${i}"><h3>${e.name}</h3><div class="payroll-fields">
   ${moneyInput('fixed'+i,'Valor mensal fixo (R$)',e.fixed)}
-  ${i===0?'<label>Parcela do financiamento pessoal<input type="number" min="1" step="1" id="loanInstallment" value="'+(e.loanInstallment??26)+'"></label><label>Etapa fixa<input value="/'+(e.loanTotal??46)+'" disabled></label>':''}
+  ${i===0?'<label>Parcela do financiamento pessoal<div class="payroll-installment"><input type="number" min="1" step="1" id="loanInstallment" value="'+(e.loanInstallment??26)+'"><span>/'+(e.loanTotal??46)+'</span></div></label>':''}
   ${moneyInput('extra'+i,'Valor recebido para financiamento da empresa (R$)',e.extra)}
-  ${i===0?'<label>FIN MON — parcela atual<input type="number" min="1" step="1" id="extraInstallment" value="'+(e.extraInstallment??25)+'"></label><label>Etapa fixa<input value="/'+(e.extraTotal??48)+'" disabled></label>':''}
+  ${i===0?'<label>FIN MON — parcela atual<div class="payroll-installment"><input type="number" min="1" step="1" id="extraInstallment" value="'+(e.extraInstallment??25)+'"><span>/'+(e.extraTotal??48)+'</span></div></label>':''}
   ${e.deductions.map((d,j)=>moneyInput('ded'+i+'_'+j,j===1&&i===0?'Desconto parcela financiamento (R$)':d.label,d.value)).join('')}
  </div><div id="employeeSummary${i}"></div></div>`).join('')}
  </div>
@@ -111,7 +111,7 @@ function bind(){
    if(error)throw error;
    if(data?.payload){
     state={...defaults(month),...data.payload,competence:month,profits:null};
-    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\d+)\/(\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\d+)\/(\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
+    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\d+)\/(\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\d+)\/(\d+)/);return {...e,fixed:(e.quinzenas!==undefined?500:num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
     renderShell();
     const st=getEl('payStatus');if(st)st.textContent='Fechamento salvo de '+month+' recuperado. Atualizando automaticamente os lucros das duas empresas...';
    }else{
