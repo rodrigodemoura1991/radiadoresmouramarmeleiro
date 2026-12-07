@@ -113,13 +113,13 @@ async function exportExcel(){
   if(!window.ExcelJS)throw new Error('Biblioteca de Excel não carregou. Atualize a página e tente novamente.');
   const c=calculate(),wb=new ExcelJS.Workbook();wb.creator='Radiadores Moura';wb.subject='Fechamento de pagamentos';wb.created=new Date();
   const ws=wb.addWorksheet('Plan1');wb.addWorksheet('Plan2');wb.addWorksheet('Plan3');
-  ws.columns=[{width:3},{width:29},{width:13},{width:4},{width:25},{width:13},{width:4},{width:16},{width:18},{width:3},{width:3}];
+  ws.columns=[{width:1},{width:10.14},{width:13.28},{width:4},{width:13.86},{width:12},{width:14.43},{width:14.43},{width:19.57},{width:3},{width:3}];
   const navy='173B67',blue='DCE7F3',green='E2F0E9',line='AAB8C8';
   function cell(addr,value,opts={}){const x=ws.getCell(addr);x.value=value;if(opts.bold)x.font={bold:true,color:{argb:opts.color||'FF172B46'},size:opts.size||11};if(opts.fill)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+opts.fill}};if(opts.money)x.numFmt='R$ #,##0.00';if(opts.center)x.alignment={horizontal:'center',vertical:'middle'};if(opts.border)x.border={bottom:{style:'thin',color:{argb:'FF'+line}}};return x;}
   function merge(range,value){ws.mergeCells(range);ws.getCell(range.split(':')[0]).value=value;}
-  function heading(row,name){merge('B'+row+':D'+row,name);merge('E'+row+':I'+row,'SALÁRIO QUINZENA: '+brl(state.employees[row===4?0:1].fixed)+' + '+state.rate+'% LL');ws.getRow(row).height=24;ws.getCell('B'+row).font={bold:true,size:14,color:{argb:'FF'+navy}};ws.getCell('E'+row).font={bold:true,size:10,color:{argb:'FF'+navy}};}
+  function heading(row,name){cell('B'+row,name,{bold:true,size:12});cell('E'+row,'SALÁRIO QUINZENA: '+brl(state.employees[row===4?0:1].fixed)+' + '+state.rate+'% LL',{bold:true,size:10});ws.getRow(row).height=24;}
   const e0=c.employees[0],e1=c.employees[1],m=state.competence.split('-'),period='01/'+m[1]+'/'+m[0]+' á '+new Date(+m[0],+m[1],0).getDate()+'/'+m[1]+'/'+m[0];
-  heading(4,'RODRIGO DE MOURA');cell('B6','Quinzena');cell('I6',e0.fixed*e0.quinzenas,{money:true});merge('B7:E7','Proporcional de '+period);
+  heading(4,'RODRIGO DE MOURA');merge('B6:E6','Quinzena');cell('I6',e0.fixed*e0.quinzenas,{money:true});merge('B7:E7','Proporcional de '+period);
   cell('B8','Faturamento Líquido Radiadores Moura Marmeleiro');cell('I8',c.profit.units[0].profit,{money:true});
   cell('B9','Faturamento Líquido Radiadores Moura');cell('I9',c.profit.units[1].profit,{money:true});
   merge('B11:C11','COPEL');merge('E11:F11','Descontos');cell('H11','Total:',{bold:true});cell('I11',c.profit.total,{money:true,bold:true});
@@ -130,7 +130,7 @@ async function exportExcel(){
   cell('H12','x '+state.rate+'%',{bold:true});cell('I12',c.commission,{money:true,bold:true});
   cell('H15','+');cell('I14',e0.fixed*e0.quinzenas,{money:true});cell('I15',c.commission,{money:true});cell('H16',e0.extraLabel);cell('I16',e0.extra,{money:true});cell('H18','Total:',{bold:true});cell('I18',e0.earnings,{money:true,bold:true});cell('H20','TOTAL',{bold:true});cell('I20',e0.total,{money:true,bold:true,fill:green});
   merge('D24:H24','RADIADORES MOURA');merge('D25:H25','COMPROVANTE DE PAGAMENTO');ws.getCell('D24').font={bold:true,size:15,color:{argb:'FF'+navy}};ws.getCell('D25').font={bold:true,size:12};ws.getCell('D25').alignment={horizontal:'center'};
-  heading(27,'RAFAEL DE MOURA');cell('B29','Quinzena');cell('I29',e1.fixed*e1.quinzenas,{money:true});merge('B30:E30','Proporcional de '+period);
+  heading(27,'RAFAEL DE MOURA');merge('B29:E29','Quinzena');cell('I29',e1.fixed*e1.quinzenas,{money:true});merge('B30:E30','Proporcional de '+period);
   cell('B31','Faturamento Líquido Radiadores Moura Marmeleiro');cell('I31',c.profit.units[0].profit,{money:true});cell('B32','Faturamento Líquido Radiadores Moura');cell('I32',c.profit.units[1].profit,{money:true});
   merge('B34:C34','COPEL');merge('E34:F34','Descontos');cell('H34','Total:',{bold:true});cell('I34',c.profit.total,{money:true,bold:true});
   state.shared.forEach((x,i)=>{cell('B'+(35+i),x.label);cell('C'+(35+i),x.value,{money:true})});
@@ -141,7 +141,7 @@ async function exportExcel(){
   // Os cabeçalhos já estão mesclados na função heading().
   [4,11,15,18,20,24,25,27,34,38,39,41].forEach(r=>ws.getRow(r).height=20);
   ws.getColumn(9).alignment={horizontal:'right'};
-  ws.pageSetup={paperSize:ws.PAPER_A4,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1};ws.pageMargins={left:.25,right:.25,top:.35,bottom:.35,header:.1,footer:.1};ws.printArea='B4:I41';
+  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1};ws.pageMargins={left:.25,right:.25,top:.35,bottom:.35,header:.1,footer:.1};ws.printArea='B4:I41';
   const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Pagamentos_'+state.competence+'.xlsx';a.click();URL.revokeObjectURL(url);
   status.textContent='Planilha Excel gerada com os dois comprovantes. Confira os valores antes de efetuar os pagamentos.';
  }catch(e){console.error(e);status.textContent='Erro ao gerar Excel: '+e.message}
