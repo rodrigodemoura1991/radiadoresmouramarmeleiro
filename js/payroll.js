@@ -8,7 +8,7 @@ const dateNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMon
 const moneyInput=(id,label,value=0)=>'<label>'+label+'<input type="number" step="0.01" min="0" id="'+id+'" value="'+Number(value||0)+'"></label>';
 let state=null,history=[];
 function defaults(period=dateNow()){return {competence:period,rate:4,employees:[
-{name:'RODRIGO DE MOURA',fixed:1000,extraLabel:'FIN MON 25/48',extra:0,deductions:[{label:'VIVO',value:0},{label:'PARCELA 26/46',value:0}]},
+{name:'RODRIGO DE MOURA',fixed:1000,extraLabel:'FIN MON',extraInstallment:25,extraTotal:48,extra:0,loanInstallment:26,loanTotal:46,deductions:[{label:'VIVO',value:0},{label:'PARCELA FINANCIAMENTO',value:0}]},
 {name:'RAFAEL DE MOURA',fixed:500,extraLabel:'',extra:0,deductions:[]}
 ],shared:[{label:'VANDEL',value:0},{label:'RODRIGO',value:0},{label:'RAFAEL',value:0}],electricityDivisor:3};}
 function getEl(id){return document.getElementById(id)}
@@ -22,18 +22,19 @@ function renderShell(){
   </div><p class="payroll-note">O percentual é aplicado individualmente ao lucro líquido somado das duas empresas, conforme a planilha original.</p>
    <div id="payProfitSummary"></div>
   </div>
-  <div class="payroll-card"><h3>Despesas compartilhadas — COPEL</h3><div class="payroll-fields">
+  <div class="payroll-card"><h3>Despesas compartilhadas — COPEL</h3><div class="payroll-fields payroll-lights">
    ${state.shared.map((x,i)=>moneyInput('shared'+i,x.label,x.value)).join('')}
-   ${moneyInput('payDivisor','Dividir por',state.electricityDivisor)}
+   <div class="payroll-note">Total dividido automaticamente por 3. A parcela de 1/3 é descontada do pagamento de cada funcionário.</div>
   </div><p class="payroll-note">A participação de cada funcionário é calculada pelo total das despesas compartilhadas dividido pelo divisor, mantendo a regra da planilha enviada.</p>
   </div>
  </div>
  <div class="payroll-grid">
  ${state.employees.map((e,i)=>`<div class="payroll-card payroll-employee" data-employee="${i}"><h3>${e.name}</h3><div class="payroll-fields">
   ${moneyInput('fixed'+i,'Valor mensal fixo (R$)',e.fixed)}
-  ${moneyInput('extra'+i,'Valor adicional (R$)',e.extra)}
-  <label>Descrição do adicional<input id="extraLabel'+i+'" value="${e.extraLabel||''}"></label>
-  ${e.deductions.map((d,j)=>moneyInput('ded'+i+'_'+j,d.label,d.value)).join('')}
+  ${i===0?'<label>Parcela do financiamento pessoal<input type="number" min="1" step="1" id="loanInstallment" value="'+(e.loanInstallment??26)+'"></label><label>Etapa fixa<input value="/'+(e.loanTotal??46)+'" disabled></label>':''}
+  ${moneyInput('extra'+i,'Valor recebido para financiamento da empresa (R$)',e.extra)}
+  ${i===0?'<label>FIN MON — parcela atual<input type="number" min="1" step="1" id="extraInstallment" value="'+(e.extraInstallment??25)+'"></label><label>Etapa fixa<input value="/'+(e.extraTotal??48)+'" disabled></label>':''}
+  ${e.deductions.map((d,j)=>moneyInput('ded'+i+'_'+j,j===1&&i===0?'Desconto parcela financiamento (R$)':d.label,d.value)).join('')}
  </div><div id="employeeSummary${i}"></div></div>`).join('')}
  </div>
  <div class="payroll-card"><h3>Fechamento</h3><div id="payrollTotals"></div><div class="payroll-actions">
@@ -44,11 +45,12 @@ function renderShell(){
 }
 function readState(){
  state.competence=getEl('payMonth').value||dateNow();state.rate=num(getEl('payRate').value);
- state.electricityDivisor=Math.max(1,num(getEl('payDivisor').value)||1);
+ state.electricityDivisor=3;
  state.shared.forEach((x,i)=>{x.value=num(getEl('shared'+i).value)});
  state.employees.forEach((e,i)=>{
   e.fixed=num(getEl('fixed'+i).value);
-  e.extra=num(getEl('extra'+i).value);e.extraLabel=getEl('extraLabel'+i).value;
+  e.extra=num(getEl('extra'+i).value);
+  if(i===0){e.loanInstallment=Math.max(1,Math.floor(num(getEl('loanInstallment').value)||1));e.extraInstallment=Math.max(1,Math.floor(num(getEl('extraInstallment').value)||1));e.extraLabel='FIN MON';}
   e.deductions.forEach((d,j)=>d.value=num(getEl('ded'+i+'_'+j).value));
  });
 }
@@ -56,7 +58,7 @@ function calculate(){
  const profit=state.profits||{units:[],total:0};
  const commission=profit.total*state.rate/100;
  const sharedTotal=state.shared.reduce((s,x)=>s+x.value,0);
- const share=sharedTotal/state.electricityDivisor;
+ const share=sharedTotal/3;
  const employees=state.employees.map((e,i)=>{
   const fixed=e.fixed,earnings=fixed+commission+e.extra;
   const deductions=e.deductions.reduce((s,x)=>s+x.value,0)+share;
@@ -98,7 +100,7 @@ async function loadHistory(){
  box.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{const item=history.find(x=>x.id===b.dataset.load);if(!item)return;state={...defaults(item.competence),...item.payload};renderShell();});
 }
 function bind(){
- const ids=['payMonth','payRate','payDivisor',...state.shared.map((_,i)=>'shared'+i),...state.employees.flatMap((e,i)=>['fixed'+i,'extra'+i,'extraLabel'+i,...e.deductions.map((d,j)=>'ded'+i+'_'+j)])];
+ const ids=['payMonth','payRate','loanInstallment','extraInstallment',...state.shared.map((_,i)=>'shared'+i),...state.employees.flatMap((e,i)=>['fixed'+i,'extra'+i,'extraLabel'+i,...e.deductions.map((d,j)=>'ded'+i+'_'+j)])];
  ids.forEach(id=>getEl(id)?.addEventListener('input',()=>{readState();drawSummary()}));
  getEl('payMonth').onchange=async()=>{
   const month=getEl('payMonth').value||dateNow();
@@ -109,7 +111,7 @@ function bind(){
    if(error)throw error;
    if(data?.payload){
     state={...defaults(month),...data.payload,competence:month,profits:null};
-    state.employees=(state.employees||defaults(month).employees).map((e,i)=>({...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined}));
+    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\\d+)\\/(\\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\\d+)\\/(\\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
     renderShell();
     const st=getEl('payStatus');if(st)st.textContent='Fechamento salvo de '+month+' recuperado. Atualizando automaticamente os lucros das duas empresas...';
    }else{
@@ -146,17 +148,17 @@ async function exportExcel(){
   cell('B9','Faturamento Líquido Radiadores Moura');cell('I9',c.profit.units[1].profit,{money:true});
   merge('B11:C11','COPEL');merge('E11:F11','Descontos');cell('H11','Total:',{bold:true});cell('I11',c.profit.total,{money:true,bold:true});
   state.shared.forEach((x,i)=>{cell('B'+(12+i),x.label);cell('C'+(12+i),x.value,{money:true})});
-  cell('B15','TOTAL',{bold:true});cell('C15',c.sharedTotal,{money:true,bold:true});cell('C16','/ '+state.electricityDivisor);cell('C17',c.share,{money:true,bold:true});
-  const d0=e0.deductions;d0.forEach((d,i)=>{cell('E'+(12+i),d.label);cell('F'+(12+i),d.value,{money:true})});
+  cell('B15','TOTAL',{bold:true});cell('C15',c.sharedTotal,{money:true,bold:true});cell('C16','/ 3');cell('C17',c.share,{money:true,bold:true});
+  const d0=e0.deductions;d0.forEach((d,i)=>{cell('E'+(12+i),i===1?'PARCELA '+e0.loanInstallment+'/'+e0.loanTotal:d.label);cell('F'+(12+i),d.value,{money:true})});
   cell('E14','COPEL / RATEIO');cell('F14',c.share,{money:true});cell('F15',d0.reduce((s,x)=>s+x.value,0)+c.share,{money:true,bold:true});
   cell('H12','x '+state.rate+'%',{bold:true});cell('I12',c.commission,{money:true,bold:true});
-  cell('H15','+');cell('I14',e0.fixed,{money:true});cell('I15',c.commission,{money:true});cell('H16',e0.extraLabel);cell('I16',e0.extra,{money:true});cell('H18','Total:',{bold:true});cell('I18',e0.earnings,{money:true,bold:true});cell('H20','TOTAL',{bold:true});cell('I20',e0.total,{money:true,bold:true,fill:green});
+  cell('H15','+');cell('I14',e0.fixed,{money:true});cell('I15',c.commission,{money:true});cell('H16',e0.extraLabel+' '+e0.extraInstallment+'/'+e0.extraTotal);cell('I16',e0.extra,{money:true});cell('H18','Total:',{bold:true});cell('I18',e0.earnings,{money:true,bold:true});cell('H20','TOTAL',{bold:true});cell('I20',e0.total,{money:true,bold:true,fill:green});
   merge('D24:H24','RADIADORES MOURA');merge('D25:H25','COMPROVANTE DE PAGAMENTO');ws.getCell('D24').font={bold:true,size:15,color:{argb:'FF'+navy}};ws.getCell('D25').font={bold:true,size:12};ws.getCell('D25').alignment={horizontal:'center'};
   heading(27,'RAFAEL DE MOURA');merge('B29:E29','Valor mensal fixo');cell('I29',e1.fixed,{money:true});merge('B30:E30','Proporcional de '+period);
   cell('B31','Faturamento Líquido Radiadores Moura Marmeleiro');cell('I31',c.profit.units[0].profit,{money:true});cell('B32','Faturamento Líquido Radiadores Moura');cell('I32',c.profit.units[1].profit,{money:true});
   merge('B34:C34','COPEL');merge('E34:F34','Descontos');cell('H34','Total:',{bold:true});cell('I34',c.profit.total,{money:true,bold:true});
   state.shared.forEach((x,i)=>{cell('B'+(35+i),x.label);cell('C'+(35+i),x.value,{money:true})});
-  cell('B38','TOTAL',{bold:true});cell('C38',c.sharedTotal,{money:true,bold:true});cell('C39','/ '+state.electricityDivisor);cell('C40',c.share,{money:true,bold:true});
+  cell('B38','TOTAL',{bold:true});cell('C38',c.sharedTotal,{money:true,bold:true});cell('C39','/ 3');cell('C40',c.share,{money:true,bold:true});
   cell('E35','COPEL / RATEIO');cell('F35',c.share,{money:true});cell('F36',c.share,{money:true,bold:true});
   cell('H35','x '+state.rate+'%',{bold:true});cell('I35',c.commission,{money:true,bold:true});cell('H38','+');cell('I37',e1.fixed,{money:true});cell('I38',c.commission,{money:true});cell('H39','Total:',{bold:true});cell('I39',e1.earnings,{money:true,bold:true});cell('H41','TOTAL',{bold:true});cell('I41',e1.total,{money:true,bold:true,fill:green});
   // Preserve the original sheet's compact, printable two-receipt layout.
