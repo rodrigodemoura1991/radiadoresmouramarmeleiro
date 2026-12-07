@@ -69,7 +69,7 @@ function calculate(){
 function drawSummary(){
  const c=calculate(),p=getEl('payProfitSummary');
  p.innerHTML='<div class="payroll-total"><span>Lucro líquido — Moura Marmeleiro</span><b>'+brl(c.profit.units?.[0]?.profit)+'</b></div><div class="payroll-total"><span>Lucro líquido — Radiadores Moura</span><b>'+brl(c.profit.units?.[1]?.profit)+'</b></div><div class="payroll-total"><span>Lucro líquido somado</span><b>'+brl(c.profit.total)+'</b></div><div class="payroll-total"><span>Comissão de '+state.rate+'% para cada funcionário</span><b>'+brl(c.commission)+'</b></div>';
- c.employees.forEach((e,i)=>{getEl('employeeSummary'+i).innerHTML='<div class="payroll-total"><span>Salário ('+e.quinzenas+' × '+brl(e.fixed)+')</span><b>'+brl(e.fixedTotal)+'</b></div><div class="payroll-total"><span>Participação nos lucros</span><b>'+brl(e.commission)+'</b></div><div class="payroll-total"><span>Despesas e descontos</span><b>− '+brl(e.deductions)+'</b></div><div class="payroll-total"><span>Valor líquido</span><b class="payroll-result">'+brl(e.total)+'</b></div>'});
+ c.employees.forEach((e,i)=>{getEl('employeeSummary'+i).innerHTML='<div class="payroll-total"><span>Valor mensal fixo</span><b>'+brl(e.fixedTotal)+'</b></div><div class="payroll-total"><span>Participação nos lucros</span><b>'+brl(e.commission)+'</b></div><div class="payroll-total"><span>Despesas e descontos</span><b>− '+brl(e.deductions)+'</b></div><div class="payroll-total"><span>Valor líquido</span><b class="payroll-result">'+brl(e.total)+'</b></div>'});
  getEl('payrollTotals').innerHTML='<table class="payroll-table"><thead><tr><th>Funcionário</th><th>Valor líquido</th></tr></thead><tbody>'+c.employees.map(e=>'<tr><td>'+e.name+'</td><td>'+brl(e.total)+'</td></tr>').join('')+'</tbody></table><div class="payroll-total"><span>Total dos pagamentos</span><b class="payroll-result">'+brl(c.employees.reduce((s,e)=>s+e.total,0))+'</b></div>';
 }
 async function refreshProfits(){
@@ -111,7 +111,7 @@ function bind(){
    if(error)throw error;
    if(data?.payload){
     state={...defaults(month),...data.payload,competence:month,profits:null};
-    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\d+)\/(\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\\d+)\\/(\\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
+    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\d+)\/(\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\d+)\/(\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
     renderShell();
     const st=getEl('payStatus');if(st)st.textContent='Fechamento salvo de '+month+' recuperado. Atualizando automaticamente os lucros das duas empresas...';
    }else{
