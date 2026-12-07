@@ -111,7 +111,7 @@ function bind(){
    if(error)throw error;
    if(data?.payload){
     state={...defaults(month),...data.payload,competence:month,profits:null};
-    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\\d+)\\/(\\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\\d+)\\/(\\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
+    state.employees=(state.employees||defaults(month).employees).map((e,i)=>{const a=String(e.extraLabel||'FIN MON 25/48').match(/(\d+)\/(\d+)/);const b=String(e.deductions?.[1]?.label||'PARCELA 26/46').match(/(\\d+)\\/(\\d+)/);return {...e,fixed:(e.quinzenas!==undefined?num(e.fixed)*num(e.quinzenas):num(e.fixed)),quinzenas:undefined,extraLabel:'FIN MON',extraInstallment:e.extraInstallment??(a?Number(a[1]):25),extraTotal:e.extraTotal??(a?Number(a[2]):48),loanInstallment:e.loanInstallment??(b?Number(b[1]):26),loanTotal:e.loanTotal??(b?Number(b[2]):46)};});
     renderShell();
     const st=getEl('payStatus');if(st)st.textContent='Fechamento salvo de '+month+' recuperado. Atualizando automaticamente os lucros das duas empresas...';
    }else{
