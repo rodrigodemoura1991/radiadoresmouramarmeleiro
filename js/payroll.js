@@ -101,7 +101,29 @@ async function loadHistory(){
 function bind(){
  const ids=['payMonth','payRate','payDivisor',...state.shared.map((_,i)=>'shared'+i),...state.employees.flatMap((e,i)=>['fixed'+i,'quinzenas'+i,'extra'+i,'extraLabel'+i,...e.deductions.map((d,j)=>'ded'+i+'_'+j)])];
  ids.forEach(id=>getEl(id)?.addEventListener('input',()=>{readState();drawSummary()}));
- getEl('payMonth').onchange=()=>{readState();state.profits=null;drawSummary();refreshProfits()};
+ getEl('payMonth').onchange=async()=>{
+  const month=getEl('payMonth').value||dateNow();
+  const status=getEl('payStatus');
+  if(status)status.textContent='Carregando os valores de '+month+'...';
+  try{
+   const {data,error}=await sb.from('payroll_closings').select('payload').eq('company_id',MAIN).eq('competence',month).maybeSingle();
+   if(error)throw error;
+   if(data?.payload){
+    state={...defaults(month),...data.payload,competence:month,profits:null};
+    renderShell();
+    const st=getEl('payStatus');if(st)st.textContent='Fechamento salvo de '+month+' recuperado. Atualizando automaticamente os lucros das duas empresas...';
+   }else{
+    state=defaults(month);
+    renderShell();
+    const st=getEl('payStatus');if(st)st.textContent='Não há fechamento salvo para '+month+'. Valores iniciais carregados; consultando automaticamente os lucros das duas empresas...';
+   }
+  }catch(e){
+   console.error(e);
+   state={...state,competence:month,profits:null};
+   renderShell();
+   const st=getEl('payStatus');if(st)st.textContent='Não foi possível recuperar o fechamento salvo: '+e.message+'. Os lucros serão consultados novamente.';
+  }
+ };
  getEl('paySave').onclick=save;
  getEl('payRefresh').onclick=()=>{readState();refreshProfits()};
  getEl('payExcel').onclick=exportExcel;
