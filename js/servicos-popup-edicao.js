@@ -571,10 +571,16 @@
     const clear=$('clear');if(clear){clear.textContent='Cancelar';clear.onclick=e=>{e.preventDefault();e.stopPropagation();close()}}
     setTimeout(()=>$('clientInput')?.focus(),50);
   }
+  function clearZeroTaxFields(root){
+    if(!root)return;
+    root.querySelectorAll('.tax,.ft').forEach(input=>{
+      if(String(input.value??'').trim()===''||Number(input.value)===0)input.value='';
+    });
+  }
   function open(id){
     if(!id)return;const edit=window.editOrder,form=$('order');if(typeof edit!=='function'||!form)return;const matchedOrder=(window.orders||[]).find(x=>String(x.id)===String(id));if(!matchedOrder){if(typeof window.toast==='function')window.toast('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');else alert('Não encontrei os dados deste lançamento. Atualize a lista e tente novamente.');return;}ensurePopup();creating=false;currentOrderId=String(matchedOrder.id);
     originalParent=form.parentNode;originalNext=form.nextSibling;window.__serviceEditCurrentOrderId=String(matchedOrder.id);$('serviceEditBox').appendChild(form);popup.classList.remove('hidden');popup.style.display='flex';popup.setAttribute('aria-hidden','false');document.documentElement.classList.add('service-edit-popup-html');document.body.classList.add('service-edit-popup-open');opened=true;
-    const nativeScrollTo=window.scrollTo;window.scrollTo=function(){};try{edit(matchedOrder.id);configureDeliveryControl()}finally{window.scrollTo=nativeScrollTo}
+    const nativeScrollTo=window.scrollTo;window.scrollTo=function(){};try{edit(matchedOrder.id);configureDeliveryControl();clearZeroTaxFields(form);requestAnimationFrame(()=>clearZeroTaxFields(form));setTimeout(()=>clearZeroTaxFields(form),25)}finally{window.scrollTo=nativeScrollTo}
     const o=(window.orders||[]).find(x=>String(x.id)===String(id));$('serviceEditTitle').textContent=o?.numero_lancamento!=null?'Editar lançamento #'+o.numero_lancamento:'Editar lançamento';$('serviceEditCopySummary')?.classList.remove('hidden');
     const save=form.querySelector('button[type="submit"]');if(save)save.textContent='Salvar alterações';
     const clear=$('clear');if(clear){if(clear.dataset.popupOriginalText==null)clear.dataset.popupOriginalText=clear.textContent;clear.textContent='Cancelar';clear.onclick=e=>{e.preventDefault();e.stopPropagation();close()}}
