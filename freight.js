@@ -84,6 +84,8 @@
       const existing=r.querySelector('.freight');
       if(!existing)freightInput(r,r.dataset.freightValue ?? 0);
       decorateServiceRow(r,false);
+      const tax=r.querySelector('.tax');
+      if(tax&&(String(tax.value??'').trim()===''||Number(tax.value)===0))tax.value='';
     });
     header();
   }
