@@ -141,7 +141,7 @@ async function exportExcel(){
   // Os cabeçalhos já estão mesclados na função heading().
   [4,11,15,18,20,24,25,27,34,38,39,41].forEach(r=>ws.getRow(r).height=20);
   ws.getColumn(9).alignment={horizontal:'right'};
-  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1};ws.pageMargins={left:.25,right:.25,top:.35,bottom:.35,header:.1,footer:.1};ws.printArea='B4:I41';
+  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1};ws.pageMargins={left:.25,right:.25,top:.35,bottom:.35,header:.1,footer:.1};ws.pageSetup.printArea='B4:I41';
   const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Pagamentos_'+state.competence+'.xlsx';a.click();URL.revokeObjectURL(url);
   status.textContent='Planilha Excel gerada com os dois comprovantes. Confira os valores antes de efetuar os pagamentos.';
  }catch(e){console.error(e);status.textContent='Erro ao gerar Excel: '+e.message}
