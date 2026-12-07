@@ -138,7 +138,7 @@ async function exportExcel(){
   cell('E35','COPEL / RATEIO');cell('F35',c.share,{money:true});cell('F36',c.share,{money:true,bold:true});
   cell('H35','x '+state.rate+'%',{bold:true});cell('I35',c.commission,{money:true,bold:true});cell('H38','+');cell('I37',e1.fixed*e1.quinzenas,{money:true});cell('I38',c.commission,{money:true});cell('H39','Total:',{bold:true});cell('I39',e1.earnings,{money:true,bold:true});cell('H41','TOTAL',{bold:true});cell('I41',e1.total,{money:true,bold:true,fill:green});
   // Preserve the original sheet's compact, printable two-receipt layout.
-  ws.mergeCells('B4:D4');ws.mergeCells('B27:D27');
+  // Os cabeçalhos já estão mesclados na função heading().
   [4,11,15,18,20,24,25,27,34,38,39,41].forEach(r=>ws.getRow(r).height=20);
   ws.getColumn(9).alignment={horizontal:'right'};
   ws.pageSetup={paperSize:ws.PAPER_A4,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1};ws.pageMargins={left:.25,right:.25,top:.35,bottom:.35,header:.1,footer:.1};ws.printArea='B4:I41';
