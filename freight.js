@@ -135,6 +135,33 @@
     return {sale,cost,freight,discount,saleAfterDiscount,tax,net:saleAfterDiscount-cost-freight-tax};
   }
   function bindDiscount(){const d=$('discountPercent');if(!d||d.dataset.discountBound)return;d.dataset.discountBound='1';d.addEventListener('input',()=>{calcNew();calcEdit()});d.addEventListener('blur',()=>{const n=discountPercent();d.value=n?String(n):'';calcNew();calcEdit()});}
+  function clearZeroTaxInputs(root=document){
+    root.querySelectorAll?.('input.tax,input.ft').forEach(input=>{
+      const value=String(input.value??'').trim();
+      if(value===''||Number(value)===0){
+        input.value='';
+        input.setAttribute('value','');
+      }
+    });
+  }
+
+  function wrapEditTax(){
+    if(typeof window.editOrder!=='function'||window.editOrder.__taxZeroWrapped)return;
+    const old=window.editOrder;
+    function wrapped(){
+      const result=old.apply(this,arguments);
+      const clean=()=>clearZeroTaxInputs($('order')||document);
+      clean();
+      requestAnimationFrame(clean);
+      setTimeout(clean,0);
+      setTimeout(clean,80);
+      setTimeout(clean,300);
+      return result;
+    }
+    wrapped.__taxZeroWrapped=true;
+    window.editOrder=wrapped;
+  }
+
   function wrapEditDiscount(){if(typeof window.editOrder!=='function'||window.editOrder.__discountWrapped)return;const old=window.editOrder;const wrapped=function(){const r=old.apply(this,arguments);setTimeout(()=>{const d=$('discountPercent');if(d)d.value=Number((window.orders||[]).find(x=>String(x.id)===String(arguments[0]))?.discount_percent||0)||'';bindDiscount();calcNew();},20);return r};wrapped.__discountWrapped=true;window.editOrder=wrapped;}
 
   function calcNew(){
@@ -293,6 +320,7 @@
     addStyle();
     bindDiscount();
     wrapEditDiscount();
+    wrapEditTax();
     wrapAddRow();
     patchNewRows();
     const order=$('order');
@@ -301,7 +329,7 @@
     if(fix){fix.onsubmit=saveEdit;fix.dataset.freightFinal='1'}
     observeClicks();
     setTimeout(()=>{
-      wrapEditDiscount();bindDiscount();wrapAddRow();patchNewRows();patchEditRows();
+      wrapEditDiscount();wrapEditTax();bindDiscount();wrapAddRow();patchNewRows();patchEditRows();
       const f=$('fixEditForm');if(f)f.onsubmit=saveEdit;
       calcNew();calcEdit();
     },250);
