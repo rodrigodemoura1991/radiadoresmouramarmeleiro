@@ -158,7 +158,122 @@ document.addEventListener('click',e=>{if(!e.target.closest('.search')){$('client
 
 $('order').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){if(e.target.id==='add'){e.preventDefault();addRow();requestAnimationFrame(()=>{const rows=document.querySelectorAll('#rows .svc-row');rows[rows.length-1]?.querySelector('.desc')?.focus()});return}e.preventDefault();const f=[...$('order').querySelectorAll('input,select,button')].filter(x=>!x.disabled);const i=f.indexOf(e.target);if(i>=0&&f[i+1])f[i+1].focus()}};
 async function saveCatalog(a){for(const x of a){if(!x.description||catalog.some(c=>c.description.toLowerCase()===x.description.toLowerCase()))continue;const r=await sb.from('catalog_items').insert({company_id:company.id,description:x.description,type:'servico'}).select().single();if(!r.error&&r.data)catalog.unshift(r.data)}updateCatalog()}
-$('order').onsubmit=async e=>{e.preventDefault();const printReceiptAfterSave=!!window.__printReceiptAfterSave;window.__printReceiptAfterSave=false;if(!company)return toast('Escolha a empresa primeiro');const a=rowItems();if(!a.length)return toast('Adicione pelo menos um serviço ou produto');cloud('Salvando...');let c=clients.find(x=>[x.name,x.reason_social].some(v=>String(v||'').trim().toLowerCase()===$('clientInput').value.trim().toLowerCase()));if(!c&&$('clientInput').value.trim()){const r=await sb.from('clients').insert({company_id:company.id,name:$('clientInput').value.trim()}).select().single();if(r.error)return toast(r.error.message);c=r.data;clients.unshift(c)}const sale=a.reduce((s,x)=>s+x.sale_value,0),cost=a.reduce((s,x)=>s+x.cost_value,0),tax=a.reduce((s,x)=>s+x.sale_value*x.tax_rate/100,0);const payment=String($('payment').value||'').trim();const p=sanitizeDates({company_id:company.id,client_id:c?.id||null,entry_date:$('entry').value||null,exit_date:$('notDelivered')?.checked?null:($('exit').value||null),client_name:$('clientInput').value.trim(),vehicle_make_model:$('vehicle').value.trim(),plate:$('plate').value.trim(),pedido:$('pedido').value.trim(),payment_status:payment||null,total_sale:sale,total_cost:cost,total_tax:tax,net_profit:sale-cost-tax,notes:$('orderNotes')?.value.trim()||''});let r=editing?await sb.from('orders').update(p).eq('id',editing.id).select().single():await sb.from('orders').insert(p).select().single();if(r.error){cloud('Erro ao salvar',false);return toast('Erro ao salvar lançamento: '+r.error.message)}if(editing){const dr=await sb.from('order_items').delete().eq('order_id',editing.id);if(dr.error){cloud('Erro ao salvar',false);return toast('Erro ao atualizar serviços: '+dr.error.message)}}const ir=await sb.from('order_items').insert(a.map(x=>({...x,order_id:r.data.id})));if(ir.error){cloud('Erro ao salvar',false);return toast('Lançamento salvo, mas os serviços falharam: '+ir.error.message)}const photoSave=await window.saveOrderPhotos?.(r.data.id);if(photoSave&&!photoSave.ok){editing=r.data;cloud('Lançamento salvo; fotos pendentes',false);return toast('A OS foi salva, mas houve falha nas fotos. Corrija o envio e salve novamente: '+photoSave.error)}await saveCatalog(a);editing=null;clearOrder();await loadData();toast('Lançamento salvo na nuvem');if(printReceiptAfterSave&&typeof window.printServiceReceipt==='function'){setTimeout(()=>window.printServiceReceipt(r.data.id),250)}};
+$('order').onsubmit=async e=>{
+  e.preventDefault();
+  const printReceiptAfterSave=!!window.__printReceiptAfterSave;
+  window.__printReceiptAfterSave=false;
+  if(!company)return toast('Escolha a empresa primeiro');
+  const a=rowItems();
+  if(!a.length)return toast('Adicione pelo menos um serviço ou produto');
+  cloud('Salvando...');
+
+  /* Cadastro do cliente e lançamento são salvos na mesma rotina.
+     Os dados da consulta CNPJ são persistidos antes de criar/atualizar a OS. */
+  const clientName=$('clientInput').value.trim();
+  const field=id=>(document.getElementById(id)?.value||'').trim();
+  const clientFields=Object.fromEntries(Object.entries({
+    reason_social:field('launchClientReasonSocial'),
+    cpf_cnpj:field('launchClientCnpj'),
+    phone:field('launchClientPhone'),
+    email:field('launchClientEmail'),
+    cep:field('launchClientCep'),
+    address:field('launchClientAddress'),
+    address_number:field('launchClientNumber'),
+    neighborhood:field('launchClientNeighborhood'),
+    complement:field('launchClientComplement'),
+    city:field('launchClientCity'),
+    uf:field('launchClientUf').toUpperCase()
+  }).filter(([,v])=>v!==''));
+
+  let c=null;
+  try{
+    if(clientName){
+      const norm=v=>String(v||'').trim().toLocaleLowerCase('pt-BR');
+      const digits=v=>String(v||'').replace(/\D/g,'');
+      const selectedId=$('clientInput').dataset.selectedClientId||'';
+      const cnpj=digits(clientFields.cpf_cnpj);
+      c=clients.find(x=>selectedId&&String(x.id)===String(selectedId))
+        ||clients.find(x=>[x.name,x.reason_social].some(v=>norm(v)===norm(clientName)));
+      if(!c&&cnpj.length>=11)c=clients.find(x=>digits(x.cpf_cnpj)===cnpj)||null;
+
+      if(!c&&cnpj.length>=11){
+        const lookup=await sb.from('clients').select('*')
+          .eq('company_id',company.id).eq('cpf_cnpj',clientFields.cpf_cnpj).limit(1);
+        if(lookup.error)throw lookup.error;
+        c=lookup.data?.[0]||null;
+      }
+
+      if(c){
+        const updateData={...clientFields};
+        if(!c.name)updateData.name=clientName;
+        const saved=await sb.from('clients').update(updateData)
+          .eq('id',c.id).eq('company_id',company.id).select().single();
+        if(saved.error)throw saved.error;
+        c=saved.data;
+        const index=clients.findIndex(x=>String(x.id)===String(c.id));
+        if(index>=0)clients[index]=c;else clients.unshift(c);
+      }else{
+        const saved=await sb.from('clients').insert({
+          company_id:company.id,name:clientName,...clientFields
+        }).select().single();
+        if(saved.error)throw saved.error;
+        c=saved.data;
+        clients.unshift(c);
+      }
+    }
+  }catch(err){
+    console.error('[Radiadores Moura] Falha ao salvar cadastro completo do cliente:',err);
+    cloud('Erro ao salvar cliente',false);
+    return toast('Cadastro do cliente não foi salvo. O lançamento não foi gravado. Detalhe: '+(err?.message||err));
+  }
+
+  const sale=a.reduce((s,x)=>s+x.sale_value,0);
+  const cost=a.reduce((s,x)=>s+x.cost_value,0);
+  const tax=a.reduce((s,x)=>s+x.sale_value*x.tax_rate/100,0);
+  const payment=String($('payment').value||'').trim();
+  const p=sanitizeDates({
+    company_id:company.id,client_id:c?.id||null,
+    entry_date:$('entry').value||null,
+    exit_date:$('notDelivered')?.checked?null:($('exit').value||null),
+    client_name:clientName,vehicle_make_model:$('vehicle').value.trim(),
+    plate:$('plate').value.trim(),pedido:$('pedido').value.trim(),
+    payment_status:payment||null,total_sale:sale,total_cost:cost,
+    total_tax:tax,net_profit:sale-cost-tax,
+    notes:$('orderNotes')?.value.trim()||''
+  });
+  let r=editing
+    ?await sb.from('orders').update(p).eq('id',editing.id).select().single()
+    :await sb.from('orders').insert(p).select().single();
+  if(r.error){
+    cloud('Erro ao salvar',false);
+    return toast('Erro ao salvar lançamento: '+r.error.message);
+  }
+  if(editing){
+    const dr=await sb.from('order_items').delete().eq('order_id',editing.id);
+    if(dr.error){
+      cloud('Erro ao salvar',false);
+      return toast('Erro ao atualizar serviços: '+dr.error.message);
+    }
+  }
+  const ir=await sb.from('order_items').insert(a.map(x=>({...x,order_id:r.data.id})));
+  if(ir.error){
+    cloud('Erro ao salvar',false);
+    return toast('Lançamento salvo, mas os serviços falharam: '+ir.error.message);
+  }
+  const photoSave=await window.saveOrderPhotos?.(r.data.id);
+  if(photoSave&&!photoSave.ok){
+    editing=r.data;cloud('Lançamento salvo; fotos pendentes',false);
+    return toast('A OS foi salva, mas houve falha nas fotos. Corrija o envio e salve novamente: '+photoSave.error);
+  }
+  await saveCatalog(a);
+  editing=null;
+  clearOrder();
+  await loadData();
+  toast('Lançamento salvo na nuvem');
+  if(printReceiptAfterSave&&typeof window.printServiceReceipt==='function'){
+    setTimeout(()=>window.printServiceReceipt(r.data.id),250);
+  }
+};
 function clearOrder(){editing=null;$('clientInput').removeAttribute('data-selected-client-id');$('order').reset();$('entry').value=today();$('exit').value=today();if($('notDelivered')){$('notDelivered').checked=false;$('exit').disabled=false}$('rows').innerHTML='';addRow();$('payment').value='';if($('clientSug'))$('clientSug').classList.add('hidden');if($('orderNotes'))$('orderNotes').value='';if($('discountPercent'))$('discountPercent').value='';window.resetOrderPhotos?.();calc()}$('clear').onclick=clearOrder;
  $('notDelivered')?.addEventListener('change',()=>{if($('notDelivered').checked){$('exit').value='';$('exit').disabled=true}else{$('exit').disabled=false;$('exit').value=today()}});
 const paymentFlag=()=>'';
