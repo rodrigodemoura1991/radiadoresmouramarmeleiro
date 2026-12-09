@@ -202,71 +202,7 @@
     document.addEventListener('click',e=>{if(e.target.closest('#clientSug button')){lastClientName='';setTimeout(()=>fillFromName(true),20)}});
     setInterval(()=>fillFromName(false),900);
 
-    /* Salva os dados cadastrais ANTES do submit principal limpar o formulário.
-       Assim o lançamento já encontra um cliente completo e recebe seu client_id. */
-    if(order.dataset.clientPersistenceBound!=='1'){
-      const originalSubmit=order.onsubmit;
-      if(typeof originalSubmit==='function'){
-        order.onsubmit=async function(ev){
-          const clientName=(document.getElementById('clientInput')?.value||'').trim();
-          const field=id=>(document.getElementById(id)?.value||'').trim();
-          const clientData=Object.fromEntries(Object.entries({
-            reason_social:field('launchClientReasonSocial'),
-            cpf_cnpj:field('launchClientCnpj'),
-            phone:field('launchClientPhone'),
-            email:field('launchClientEmail'),
-            cep:field('launchClientCep'),
-            address:field('launchClientAddress'),
-            address_number:field('launchClientNumber'),
-            neighborhood:field('launchClientNeighborhood'),
-            complement:field('launchClientComplement'),
-            city:field('launchClientCity'),
-            uf:field('launchClientUf').toUpperCase()
-          }).filter(([,value])=>value!==''));
-          try{
-            if(clientName&&typeof sb!=='undefined'&&typeof company!=='undefined'&&company){
-              const normalize=value=>String(value||'').trim().toLowerCase();
-              const digits=value=>String(value||'').replace(/\D/g,'');
-              const list=clientList();
-              let current=list.find(c=>
-                normalize(c.name)===normalize(clientName)||
-                normalize(c.reason_social)===normalize(clientName)
-              );
-              const cnpj=digits(clientData.cpf_cnpj);
-              if(!current&&cnpj.length>=11){
-                current=list.find(c=>digits(c.cpf_cnpj)===cnpj);
-              }
-              if(current){
-                const merged={...clientData};
-                if(!current.name||(
-                  normalize(current.name)!==normalize(clientName)&&
-                  normalize(current.reason_social)!==normalize(clientName)
-                ))merged.name=clientName;
-                const result=await sb.from('clients').update(merged)
-                  .eq('id',current.id).eq('company_id',company.id).select().single();
-                if(result.error)throw result.error;
-                Object.assign(current,result.data||merged);
-              }else{
-                const result=await sb.from('clients').insert({
-                  company_id:company.id,
-                  name:clientName,
-                  ...clientData
-                }).select().single();
-                if(result.error)throw result.error;
-                if(result.data)list.unshift(result.data);
-              }
-            }
-          }catch(err){
-            console.error('[Radiadores Moura] Erro ao salvar cadastro do cliente:',err);
-            if(typeof toast==='function')toast('Não foi possível salvar os dados do cliente. O lançamento não foi enviado: '+(err?.message||err));
-            else alert('Não foi possível salvar os dados do cliente: '+(err?.message||err));
-            return;
-          }
-          return await originalSubmit.call(this,ev);
-        };
-        order.dataset.clientPersistenceBound='1';
-      }
-    }
+
 
     /* Hierarquia visual dos cartões de lançamentos: cliente e serviço mais legíveis. */
     if(!document.getElementById('launch-card-typography-style')){const s=document.createElement('style');s.id='launch-card-typography-style';s.textContent=`
