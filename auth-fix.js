@@ -238,7 +238,10 @@
               }
               if(current){
                 const merged={...clientData};
-                if(!current.name)merged.name=clientName;
+                if(!current.name||(
+                  normalize(current.name)!==normalize(clientName)&&
+                  normalize(current.reason_social)!==normalize(clientName)
+                ))merged.name=clientName;
                 const result=await sb.from('clients').update(merged)
                   .eq('id',current.id).eq('company_id',company.id).select().single();
                 if(result.error)throw result.error;
