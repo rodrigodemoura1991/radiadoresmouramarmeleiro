@@ -226,7 +226,7 @@
           try{
             if(clientName&&typeof sb!=='undefined'&&typeof company!=='undefined'&&company){
               const normalize=value=>String(value||'').trim().toLowerCase();
-              const digits=value=>String(value||'').replace(/\\D/g,'');
+              const digits=value=>String(value||'').replace(/\D/g,'');
               const list=clientList();
               let current=list.find(c=>
                 normalize(c.name)===normalize(clientName)||
