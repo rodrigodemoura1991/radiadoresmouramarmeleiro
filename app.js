@@ -206,12 +206,14 @@ $('order').onsubmit=async e=>{
       if(c){
         const updateData={...clientFields};
         if(!c.name)updateData.name=clientName;
-        const saved=await sb.from('clients').update(updateData)
-          .eq('id',c.id).eq('company_id',company.id).select().single();
-        if(saved.error)throw saved.error;
-        c=saved.data;
-        const index=clients.findIndex(x=>String(x.id)===String(c.id));
-        if(index>=0)clients[index]=c;else clients.unshift(c);
+        if(Object.keys(updateData).length){
+          const saved=await sb.from('clients').update(updateData)
+            .eq('id',c.id).eq('company_id',company.id).select().single();
+          if(saved.error)throw saved.error;
+          c=saved.data;
+          const index=clients.findIndex(x=>String(x.id)===String(c.id));
+          if(index>=0)clients[index]=c;else clients.unshift(c);
+        }
       }else{
         const saved=await sb.from('clients').insert({
           company_id:company.id,name:clientName,...clientFields
