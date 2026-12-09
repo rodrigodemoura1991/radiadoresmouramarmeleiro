@@ -182,7 +182,7 @@
       const changed=name!==lastClientName;
       lastClientName=name;lastClientSignature=signature;
       if(c)setFields(c);
-      else if(changed)clearLaunchFields();
+      /* Sem cadastro encontrado, preserva os dados recém-consultados ou digitados. */
     };
     document.getElementById('clientInput')?.addEventListener('input',()=>{
       const name=(document.getElementById('clientInput')?.value||'').trim();
