@@ -202,43 +202,64 @@
     document.addEventListener('click',e=>{if(e.target.closest('#clientSug button')){lastClientName='';setTimeout(()=>fillFromName(true),20)}});
     setInterval(()=>fillFromName(false),900);
 
-    /* Persiste todos os dados do cliente no registro de clientes, inclusive
-       cidade e UF. Os valores são capturados antes do submit limpar o formulário. */
+    /* Salva os dados cadastrais ANTES do submit principal limpar o formulário.
+       Assim o lançamento já encontra um cliente completo e recebe seu client_id. */
     if(order.dataset.clientPersistenceBound!=='1'){
       const originalSubmit=order.onsubmit;
       if(typeof originalSubmit==='function'){
         order.onsubmit=async function(ev){
           const clientName=(document.getElementById('clientInput')?.value||'').trim();
           const field=id=>(document.getElementById(id)?.value||'').trim();
-          const address=field('launchClientAddress');
           const clientData=Object.fromEntries(Object.entries({
             reason_social:field('launchClientReasonSocial'),
             cpf_cnpj:field('launchClientCnpj'),
             phone:field('launchClientPhone'),
             email:field('launchClientEmail'),
             cep:field('launchClientCep'),
-            address,
+            address:field('launchClientAddress'),
             address_number:field('launchClientNumber'),
             neighborhood:field('launchClientNeighborhood'),
             complement:field('launchClientComplement'),
             city:field('launchClientCity'),
             uf:field('launchClientUf').toUpperCase()
-          }).filter(([key,value])=>value!==''));
+          }).filter(([,value])=>value!==''));
           try{
-            await originalSubmit.call(this,ev);
-            if(!clientName||typeof sb==='undefined'||typeof company==='undefined'||!company)return;
-            const currentClient=clientList().find(c=>[c.name,c.reason_social].some(v=>String(v||'').trim().toLowerCase()===clientName.toLowerCase()));
-            let clientId=currentClient?.id||null;
-            if(!clientId){
-              const q=await sb.from('clients').select('id').eq('company_id',company.id).ilike('name',clientName).limit(1);
-              if(q.error||!q.data?.[0])return;
-              clientId=q.data[0].id;
+            if(clientName&&typeof sb!=='undefined'&&typeof company!=='undefined'&&company){
+              const normalize=value=>String(value||'').trim().toLowerCase();
+              const digits=value=>String(value||'').replace(/\\D/g,'');
+              const list=clientList();
+              let current=list.find(c=>
+                normalize(c.name)===normalize(clientName)||
+                normalize(c.reason_social)===normalize(clientName)
+              );
+              const cnpj=digits(clientData.cpf_cnpj);
+              if(!current&&cnpj.length>=11){
+                current=list.find(c=>digits(c.cpf_cnpj)===cnpj);
+              }
+              if(current){
+                const merged={...clientData};
+                if(!current.name)merged.name=clientName;
+                const result=await sb.from('clients').update(merged)
+                  .eq('id',current.id).eq('company_id',company.id).select().single();
+                if(result.error)throw result.error;
+                Object.assign(current,result.data||merged);
+              }else{
+                const result=await sb.from('clients').insert({
+                  company_id:company.id,
+                  name:clientName,
+                  ...clientData
+                }).select().single();
+                if(result.error)throw result.error;
+                if(result.data)list.unshift(result.data);
+              }
             }
-            const upd=await sb.from('clients').update(clientData).eq('id',clientId).eq('company_id',company.id);
-            if(upd.error){console.error('[Radiadores Moura] Erro ao salvar dados do cliente:',upd.error);toast('Lançamento salvo, mas os dados do cliente não foram atualizados: '+upd.error.message);return}
-            const idx=clientList().findIndex(c=>c.id===clientId);
-            if(idx>=0)Object.assign(clients[idx],clientData);
-          }catch(err){console.error('[Radiadores Moura] Persistência do cliente:',err);if(typeof toast==='function')toast('Lançamento salvo, mas houve erro nos dados do cliente.');}
+          }catch(err){
+            console.error('[Radiadores Moura] Erro ao salvar cadastro do cliente:',err);
+            if(typeof toast==='function')toast('Não foi possível salvar os dados do cliente. O lançamento não foi enviado: '+(err?.message||err));
+            else alert('Não foi possível salvar os dados do cliente: '+(err?.message||err));
+            return;
+          }
+          return await originalSubmit.call(this,ev);
         };
         order.dataset.clientPersistenceBound='1';
       }
