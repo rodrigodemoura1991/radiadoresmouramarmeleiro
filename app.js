@@ -107,7 +107,7 @@ function attachCatalogPicker(input){
  input.addEventListener('focus',render);input.addEventListener('input',render);input.addEventListener('keydown',e=>{if(e.key==='Escape')closeCatalogPicker()});
 }
 document.addEventListener('pointerdown',e=>{if(catalogPicker&&!catalogPicker.contains(e.target)&&e.target!==catalogPickerInput)closeCatalogPicker()});
-window.addEventListener('resize',closeCatalogPicker);window.addEventListener('scroll',closeCatalogPicker,true);
+window.addEventListener('resize',closeCatalogPicker);
 
 let activeClientSuggestion=-1;
 function clientSuggestionButtons(){return [...$('clientSug').querySelectorAll('button[data-id]')]}
