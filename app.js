@@ -88,7 +88,7 @@ function attachCatalogPicker(input){
   closeCatalogPicker();const term=input.value.trim().toLocaleLowerCase('pt-BR');
   const items=catalog.filter(x=>!term||String(x.description||'').toLocaleLowerCase('pt-BR').includes(term));if(!items.length)return;
   const rect=input.getBoundingClientRect(),panel=document.createElement('div');
-  panel.style.cssText='position:fixed;z-index:100000;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.min(window.innerWidth-Math.max(8,rect.left)-8,Math.max(260,rect.width))+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
+  panel.style.cssText='position:fixed;z-index:2147483647;isolation:isolate;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.min(window.innerWidth-Math.max(8,rect.left)-8,Math.max(260,rect.width))+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
   items.forEach(item=>{
    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:3px;border-bottom:1px solid #edf1f5';
    const choose=document.createElement('button');choose.type='button';choose.textContent=item.description;choose.style.cssText='flex:1;min-width:0;text-align:left;border:0;background:transparent;color:#14243a;padding:9px 7px;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere';
