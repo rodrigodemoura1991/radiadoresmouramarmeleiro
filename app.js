@@ -95,7 +95,7 @@ function attachCatalogPicker(input){
    choose.addEventListener('pointerdown',e=>e.preventDefault());choose.addEventListener('click',()=>{input.value=item.description;input.dispatchEvent(new Event('input',{bubbles:true}));closeCatalogPicker();input.focus()});
    const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Excluir '+item.description;del.setAttribute('aria-label','Excluir '+item.description);del.style.cssText='flex:0 0 30px;width:30px;height:30px;border:1px solid #fecaca;border-radius:7px;background:#fff1f2;color:#b42318;font-size:20px;font-weight:800;line-height:1;cursor:pointer';
    del.addEventListener('pointerdown',e=>e.preventDefault());del.addEventListener('click',async()=>{
-    if(!confirm('Excluir "'+item.description+'" da lista de serviços e produtos?\n\nOs lançamentos antigos não serão apagados.'))return;
+    if(!confirm('Excluir "'+item.description+'" da lista de serviços e produtos?\\n\\nOs lançamentos antigos não serão apagados.'))return;
     del.disabled=true;del.textContent='…';const result=await sb.from('catalog_items').delete().eq('id',item.id).eq('company_id',company.id);
     if(result.error){del.disabled=false;del.textContent='×';toast('Não foi possível excluir: '+result.error.message);return}
     catalog=catalog.filter(x=>String(x.id)!==String(item.id));closeCatalogPicker();toast('Serviço removido do catálogo');input.focus();render();
