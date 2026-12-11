@@ -88,14 +88,14 @@ function attachCatalogPicker(input){
   closeCatalogPicker();const term=input.value.trim().toLocaleLowerCase('pt-BR');
   const items=catalog.filter(x=>!term||String(x.description||'').toLocaleLowerCase('pt-BR').includes(term));if(!items.length)return;
   const rect=input.getBoundingClientRect(),panel=document.createElement('div');
-  panel.style.cssText='position:fixed;z-index:100000;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.max(260,rect.width)+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
+  panel.style.cssText='position:fixed;z-index:100000;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.min(window.innerWidth-Math.max(8,rect.left)-8,Math.max(260,rect.width))+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
   items.forEach(item=>{
    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:3px;border-bottom:1px solid #edf1f5';
    const choose=document.createElement('button');choose.type='button';choose.textContent=item.description;choose.style.cssText='flex:1;min-width:0;text-align:left;border:0;background:transparent;color:#14243a;padding:9px 7px;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere';
    choose.addEventListener('pointerdown',e=>e.preventDefault());choose.addEventListener('click',()=>{input.value=item.description;input.dispatchEvent(new Event('input',{bubbles:true}));closeCatalogPicker();input.focus()});
    const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Excluir '+item.description;del.setAttribute('aria-label','Excluir '+item.description);del.style.cssText='flex:0 0 30px;width:30px;height:30px;border:1px solid #fecaca;border-radius:7px;background:#fff1f2;color:#b42318;font-size:20px;font-weight:800;line-height:1;cursor:pointer';
    del.addEventListener('pointerdown',e=>e.preventDefault());del.addEventListener('click',async()=>{
-    if(!confirm('Excluir "'+item.description+'" da lista de serviços e produtos?\\n\\nOs lançamentos antigos não serão apagados.'))return;
+    if(!confirm('Excluir "'+item.description+'" da lista de serviços e produtos?\n\nOs lançamentos antigos não serão apagados.'))return;
     del.disabled=true;del.textContent='…';const result=await sb.from('catalog_items').delete().eq('id',item.id).eq('company_id',company.id);
     if(result.error){del.disabled=false;del.textContent='×';toast('Não foi possível excluir: '+result.error.message);return}
     catalog=catalog.filter(x=>String(x.id)!==String(item.id));closeCatalogPicker();toast('Serviço removido do catálogo');input.focus();render();
