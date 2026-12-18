@@ -84,28 +84,65 @@ let catalogPicker=null,catalogPickerInput=null;
 function closeCatalogPicker(){if(catalogPicker)catalogPicker.remove();catalogPicker=null;catalogPickerInput=null}
 function attachCatalogPicker(input){
  if(!input||input.dataset.catalogPickerAttached)return;input.dataset.catalogPickerAttached='1';
+ let activeCatalogIndex=-1;
+ const getOptions=()=>catalogPicker?[...catalogPicker.querySelectorAll('button[data-catalog-select]')]:[];
+ const highlight=(index)=>{
+  const options=getOptions();if(!options.length){activeCatalogIndex=-1;return}
+  activeCatalogIndex=Math.max(0,Math.min(index,options.length-1));
+  options.forEach((button,i)=>{
+   const active=i===activeCatalogIndex;
+   button.style.background=active?'#dceaff':'transparent';
+   button.style.outline=active?'2px solid #3478c8':'none';
+   button.style.outlineOffset=active?'-2px':'';
+   button.setAttribute('aria-selected',active?'true':'false');
+  });
+  const selected=options[activeCatalogIndex];
+  input.setAttribute('aria-activedescendant',selected.id);
+  selected.scrollIntoView({block:'nearest'});
+ };
+ const chooseActive=()=>{
+  const options=getOptions(),selected=options[activeCatalogIndex];
+  if(!selected)return false;
+  selected.click();activeCatalogIndex=-1;input.removeAttribute('aria-activedescendant');return true;
+ };
  const render=()=>{
-  closeCatalogPicker();const term=input.value.trim().toLocaleLowerCase('pt-BR');
+  closeCatalogPicker();activeCatalogIndex=-1;input.removeAttribute('aria-activedescendant');
+  const term=input.value.trim().toLocaleLowerCase('pt-BR');
   const items=catalog.filter(x=>!term||String(x.description||'').toLocaleLowerCase('pt-BR').includes(term));if(!items.length)return;
   const rect=input.getBoundingClientRect(),panel=document.createElement('div');
+  panel.setAttribute('role','listbox');panel.setAttribute('aria-label','Serviços e produtos disponíveis');
   panel.style.cssText='position:fixed;z-index:2147483647;isolation:isolate;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.min(window.innerWidth-Math.max(8,rect.left)-8,Math.max(260,rect.width))+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
-  items.forEach(item=>{
+  items.forEach((item,index)=>{
    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:8px;padding:3px;border-bottom:1px solid #edf1f5';
-   const choose=document.createElement('button');choose.type='button';choose.textContent=item.description;choose.style.cssText='flex:1;min-width:0;text-align:left;border:0;background:transparent;color:#14243a;padding:9px 7px;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere';
-   choose.addEventListener('pointerdown',e=>e.preventDefault());choose.addEventListener('click',()=>{input.value=item.description;input.dispatchEvent(new Event('input',{bubbles:true}));closeCatalogPicker();input.focus()});
+   const choose=document.createElement('button');choose.type='button';choose.dataset.catalogSelect='1';choose.id='catalog-suggestion-'+index;choose.setAttribute('role','option');choose.setAttribute('aria-selected','false');choose.textContent=item.description;choose.style.cssText='flex:1;min-width:0;text-align:left;border:0;background:transparent;color:#14243a;padding:9px 7px;font:inherit;font-size:12px;cursor:pointer;overflow-wrap:anywhere';
+   choose.addEventListener('pointerdown',e=>e.preventDefault());choose.addEventListener('click',()=>{input.value=item.description;input.dispatchEvent(new Event('input',{bubbles:true}));closeCatalogPicker();activeCatalogIndex=-1;input.removeAttribute('aria-activedescendant');input.focus()});
    const del=document.createElement('button');del.type='button';del.textContent='×';del.title='Excluir '+item.description;del.setAttribute('aria-label','Excluir '+item.description);del.style.cssText='flex:0 0 30px;width:30px;height:30px;border:1px solid #fecaca;border-radius:7px;background:#fff1f2;color:#b42318;font-size:20px;font-weight:800;line-height:1;cursor:pointer';
    del.addEventListener('pointerdown',e=>e.preventDefault());del.addEventListener('click',async()=>{
     if(!confirm('Excluir "'+item.description+'" da lista de serviços e produtos?\\n\\nOs lançamentos antigos não serão apagados.'))return;
     del.disabled=true;del.textContent='…';const result=await sb.from('catalog_items').delete().eq('id',item.id).eq('company_id',company.id);
     if(result.error){del.disabled=false;del.textContent='×';toast('Não foi possível excluir: '+result.error.message);return}
-    catalog=catalog.filter(x=>String(x.id)!==String(item.id));closeCatalogPicker();toast('Serviço removido do catálogo');input.focus();render();
+    catalog=catalog.filter(x=>String(x.id)!==String(item.id));closeCatalogPicker();activeCatalogIndex=-1;toast('Serviço removido do catálogo');input.focus();render();
    });
    row.append(choose,del);panel.appendChild(row);
   });
   document.body.appendChild(panel);catalogPicker=panel;catalogPickerInput=input;
  };
- input.addEventListener('focus',render);input.addEventListener('input',render);input.addEventListener('keydown',e=>{if(e.key==='Escape')closeCatalogPicker()});
+ input.addEventListener('focus',render);input.addEventListener('input',render);
+ input.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(catalogPicker){e.preventDefault();closeCatalogPicker();activeCatalogIndex=-1;input.removeAttribute('aria-activedescendant')}return}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+   const options=getOptions();if(!options.length)return;
+   e.preventDefault();e.stopPropagation();
+   const delta=e.key==='ArrowDown'?1:-1;
+   highlight(activeCatalogIndex<0?(delta>0?0:options.length-1):Math.max(0,Math.min(options.length-1,activeCatalogIndex+delta)));
+   return;
+  }
+  if(e.key==='Enter'&&catalogPicker){
+   if(chooseActive()){e.preventDefault();e.stopPropagation()}
+  }
+ });
 }
+
 document.addEventListener('pointerdown',e=>{if(catalogPicker&&!catalogPicker.contains(e.target)&&e.target!==catalogPickerInput)closeCatalogPicker()});
 window.addEventListener('resize',closeCatalogPicker);
 
