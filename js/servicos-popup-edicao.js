@@ -485,7 +485,7 @@
       if(deliveryDate)lines.push('*DATA DE SAÍDA:* '+deliveryDate);
       if(vehicle)lines.push('*VEÍCULO:* '+vehicle);
       if(plate)lines.push('*PLACA:* '+plate);
-      lines.push('','*SERVIÇOS REALIZADOS*');
+      lines.push('','*SERVIÇOS/PEÇAS*');
       items.forEach((item,index)=>lines.push((index+1)+'. '+(item.description||'Serviço')+' — '+brl(item.sale)));
       lines.push('','────────────────────','*VALOR TOTAL: '+brl(total)+'*');
       const summary=lines.join('\n');
