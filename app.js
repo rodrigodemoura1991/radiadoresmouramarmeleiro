@@ -108,7 +108,20 @@ function attachCatalogPicker(input){
  const render=()=>{
   closeCatalogPicker();activeCatalogIndex=-1;input.removeAttribute('aria-activedescendant');
   const term=input.value.trim().toLocaleLowerCase('pt-BR');
-  const items=catalog.filter(x=>!term||String(x.description||'').toLocaleLowerCase('pt-BR').includes(term));if(!items.length)return;
+  const usageCounts=new Map();
+  (orders||[]).forEach(order=>(order.order_items||[]).forEach(orderItem=>{
+   const key=String(orderItem.description||'').trim().toLocaleLowerCase('pt-BR');
+   if(key)usageCounts.set(key,(usageCounts.get(key)||0)+1);
+  }));
+  const items=catalog
+   .filter(x=>!term||String(x.description||'').toLocaleLowerCase('pt-BR').includes(term))
+   .sort((a,b)=>{
+    const aKey=String(a.description||'').trim().toLocaleLowerCase('pt-BR');
+    const bKey=String(b.description||'').trim().toLocaleLowerCase('pt-BR');
+    const usageDiff=(usageCounts.get(bKey)||0)-(usageCounts.get(aKey)||0);
+    return usageDiff||String(a.description||'').localeCompare(String(b.description||''),'pt-BR');
+   });
+  if(!items.length)return;
   const rect=input.getBoundingClientRect(),panel=document.createElement('div');
   panel.setAttribute('role','listbox');panel.setAttribute('aria-label','Serviços e produtos disponíveis');
   panel.style.cssText='position:fixed;z-index:2147483647;isolation:isolate;left:'+Math.max(8,rect.left)+'px;top:'+Math.min(window.innerHeight-80,rect.bottom+3)+'px;width:'+Math.min(window.innerWidth-Math.max(8,rect.left)-8,Math.max(260,rect.width))+'px;max-height:min(360px,calc(100vh - '+(rect.bottom+16)+'px));overflow:auto;background:#fff;color:#14243a;border:1px solid #cbd5e1;border-radius:9px;box-shadow:0 12px 30px rgba(15,23,42,.22);padding:4px';
